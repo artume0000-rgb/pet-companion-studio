@@ -389,7 +389,7 @@
     transition: opacity 0.18s ease, transform 0.18s ease;
   }
   .file.gone { opacity: 0; transform: scale(0.75); pointer-events: none; }
-  .file.drag { opacity: 0.85; z-index: 25; }
+  .file.drag { opacity: 0.97; z-index: 25; transform: scale(1.03); transition: opacity 0.12s ease; }
   .file .pic { width: 54px; height: 54px; border-radius: 9px; padding: 2px; display: grid; place-items: center; }
   .file.sel .pic { background: rgba(23, 22, 20, 0.09); }
   .file .pic svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.09)); }
@@ -538,14 +538,7 @@
   .sh-cell canvas { width: 100%; height: 128px; display: block; }
   .sh-cell span { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
-  /* Cat Cursor 2.0 — Pet Shop + Customize */
-  .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 7px; }
-  .shop-card { border: 1px solid var(--line); background: #fff; border-radius: 13px; padding: 6px 4px 5px; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; font: inherit; color: var(--ink); transition: border-color .12s ease, transform .12s ease, background .12s ease; }
-  .shop-card:hover { border-color: var(--line-strong); transform: translateY(-1px); }
-  .shop-card.on { border-color: var(--accent); background: #fdf8f3; }
-  .shop-card canvas { width: 44px; height: 44px; display: block; }
-  .shop-card span { font-size: 10.6px; font-weight: 600; color: var(--muted); text-align: center; line-height: 1.15; }
-  .shop-card.on span { color: var(--ink); }
+  /* Cat Cursor 2.0 — Customize */
   .cz-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
   .cz-card { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 10px 12px; display: flex; flex-direction: column; gap: 7px; }
   .cz-card h3 { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
@@ -631,9 +624,6 @@
       <button class="voice-btn" id="companion-btn" aria-pressed="true" title="Turn the cursor companion on/off (Alt+Shift+C)">
         <i></i><span id="companion-lbl">Pet On</span>
       </button>
-      <button class="voice-btn" id="shop-btn" title="Pet Shop — 21 extra pets">
-        <i></i><span>Pet Shop</span>
-      </button>
       <button class="voice-btn" id="customize-btn" title="Fur, eye ring, outline, shading, volume &amp; cursor options">
         <i></i><span>Customize</span>
       </button>
@@ -658,17 +648,18 @@
     <div class="hero-copy">
       <h1 class="hero-title">Sixteen companions,<br>pure animal voices.</h1>
       <p class="hero-sub">
-        16 refined 3D SDF companions with pure real animal recordings, soft light &amp; shading, custom fur and eye-ring colours, an on/off switch for the cursor companion and the new Pet Shop with 21 extra pets.
+        16 refined 3D SDF companions with pure real animal recordings, soft light &amp; shading, custom fur and eye-ring colours, an on/off switch for the cursor companion and a Playground where your pet carries files in both paws while it walks and runs.
       </p>
       <div class="hero-card">
         <div class="hero-spec">
           <strong>16 &times; 26</strong>
-          <span>Calico, Tuxedo, Noir, Tabby, Ragdoll &middot; Collie, Golden Retriever, Spitz, Dog, Dachshund, Fox, Red Panda &middot; Cloud Lamb, Horned Lamb, Winter Stoat &amp; Crab &mdash; plus 21 Pet Shop extras</span>
+          <span>Calico, Tuxedo, Noir, Tabby, Ragdoll &middot; Collie, Golden Retriever, Spitz, Dog, Dachshund, Fox, Red Panda &middot; Cloud Lamb, Horned Lamb, Winter Stoat &amp; Crab</span>
         </div>
         <ul class="hero-list">
           <li><i></i>Cursor companion on/off button + global <strong>Alt + Shift + C</strong> shortcut</li>
           <li><i></i>Custom fur colour, eye ring, outline weight, soft/flat shading and volume for every pet</li>
           <li><i></i>Keep your own cursor, pointer in front or behind, stay visible over fullscreen apps, capture visibility and a 60 fps cap with auto slowdown</li>
+          <li><i></i>Drag any Playground file and your pet picks it up in both front paws, walking or running until you drop it</li>
           <li><i></i>Runs natively over your desktop on Windows &amp; macOS</li>
           <li class="web-only"><i></i><span>Also runs straight from a single HTML file — click <strong>Web Pet</strong> for a full-tab cursor companion</span></li>
         </ul>
@@ -779,7 +770,7 @@
     <div class="vm-head">
       <div>
         <h2>Pure Real Animal Voices (Zero Distortion)</h2>
-        <p><strong>Noir &amp; Tuxedo</strong> are pure full-length. <strong>Collie, Spitz &amp; Brown Dog</strong> stay crisp &amp; clean. <strong>Calico, Tabby, Lamb, Ram &amp; Stoat</strong> use gentle real recordings with transparent linear volume matching. Extra &amp; Pet Shop pets share the closest matching voice slot.</p>
+        <p><strong>Noir &amp; Tuxedo</strong> are pure full-length. <strong>Collie, Spitz &amp; Brown Dog</strong> stay crisp &amp; clean. <strong>Calico, Tabby, Lamb, Ram &amp; Stoat</strong> use gentle real recordings with transparent linear volume matching. Extra pets share the closest matching voice slot.</p>
       </div>
       <button type="button" class="vm-x" id="vm-close" aria-label="Close">&times;</button>
     </div>
@@ -825,19 +816,6 @@
         </ul>
       </details>
     </div>
-  </div>
-</div>
-
-<div class="vm-back" id="shop-modal" role="dialog" aria-modal="true" aria-label="Pet Shop">
-  <div class="vm" style="width:min(720px,100%)">
-    <div class="vm-head">
-      <div>
-        <h2>Pet Shop</h2>
-        <p>21 extra companions on top of the 16 built-in pets. Pick one and it becomes your cursor companion right away.</p>
-      </div>
-      <button type="button" class="vm-x" id="shop-close" aria-label="Close">&times;</button>
-    </div>
-    <div class="vm-body"><div class="shop-grid" id="shop-grid"></div></div>
   </div>
 </div>
 
@@ -1547,7 +1525,7 @@
     },
     coats: { stoat: { label: "Winter Stoat", short: "Stoat", voice: "stoat", fur: "#FBF9F6", sticker: "#FFFFFF", rim: "#D4CDC6", rimCrisp: "#B8B0A6", rimInward: true, dark: "#1E1C1E", pink: "#F0D4D6", nose: "#7E2B39", eye: "#191518", lid: "#191518", pupil: null, fillEye: true, mouth: "#7E2B39", tongue: "#F2A0AE", spin: [[40, 38, 40], [218, 212, 206]], shadow: "56,50,52", stickerShadow: "rgba(56,50,52,0.13)", accent: "#7E2B39", accentInk: "#FFFFFF", ped: "#D8D3CE", pedSoft: "#E8E5E1", pedDot: "#C2BCB6", heart: "#DF8FA6", star: "#EAB73C", zCol: "#5C5456", purrCol: "#B3ACAA", impactCol: "#3E383A", yarn: "#5B8FA3", yarnHi: "#325F70" } }
   });
-  /* 3b. CAT CURSOR 2.0 — NEW BASE ANIMALS + PET SHOP */
+  /* 3b. CAT CURSOR 2.0 — NEW BASE ANIMALS */
   const FOX_EARS = (side, ear, hi) => { const n = hi ? 13 : 9, pts = [], pi = clamp(ear.pitch || 0, -0.4, 1.2) * 0.34, sp = clamp(ear.splay || 0, -0.4, 0.9) * 0.32; for (let i = 0; i < n; i++) { const t = i / (n - 1), u = 1 - t; pts.push({ x: side * (14.2 + u * 3.0 + sp * 2.6 * u), y: 13.0 + u * 22.0 - pi * 3.4 * u, z: -2.6 + u * 1.2 - pi * 3.2 * u, hw: mix(8.4, 2.1, Math.pow(u, 0.9)), hh: 2.6, th: mix(5.2, 1.8, u), a: -pi * u, b: side * (-0.16 - sp * u), u }); } return pts.reverse(); };
   makeDog("golden", { HEAD: 0.87, TEMPO: 1.06, EYE_STYLE: "minimal", WORD: "WOOF", VOICE: "dog", EARS_FN: puppyEars, NO_EAR_RIM: true, EAR_MELT: 3.8, SK: [24.8, 20.6, 20.8], TAIL_THICK: u => 5.6 + sin(u * PI) * 2.4 - Math.pow(u, 3) * 1.2, BODY: { pelvis: [14.6, 18.6], mid: [14.4, 18.8], chest: [15.8, 17.4], neck: [11.8, 13.6], front: [7.6, 6.6], back: [[9.0, 12.4], [7.5, 10.0]], paw: 5.1, foot: [4.7, 7.1, 5.3] }, UPPER: [ellObj(0, -6.2, 11.2, 12.2, 7.9, 8.8), ellObj(0, -6.4, 19.0, 9.4, 6.8, 7.3), ellObj(0, -6.6, 24.6, 7.6, 5.5, 5.3)], CHIN: { y: -9.6, z: 20.8, rx: 5.8, ry: 2.9, rz: 4.9 }, NOSE: ellObj(0, -3.4, 28.6, 3.7, 2.8, 2.6), MOUTH_CFG: { my: -7.3, mz: 28.8, wScale: 1.0, lipCol: "#3A2416" }, dim: { tailLen: 46, tailR0: 5.4, tailR1: 2.4, eyeAz: 0.44, eyeEl: 0.16, eyeR: 5.2, spinEl: 1.12, spinR: 7 }, SHADE_FN: (part, mat, sub, u, k, wx, wy, wz, fr, pal, col) => { if (part === P_SKULL && sub === SUB_SKULL) { const [, ly, lz] = hlCoord(fr, wx, wy, wz), mask = smooth(lz, 10.0, 19.0) * smooth(-ly, -0.5, 5.5); return mixRGB(pal[MAT_FUR], pal[MAT_CREAM], mask * 0.8); } if (part === P_EARL || part === P_EARR) { const [fn, lat] = earFrontTest(k, wx, wy, wz); return mixRGB(pal[MAT_FUR], pal[MAT_TAN], smooth(fn, 0.3, 0.5) * (1 - smooth(lat, 0.4, 0.6)) * 0.6); } if (part === P_BODY) { const dx = wx - fr.bCtr.x, dy = wy - fr.bCtr.y, dz = wz - fr.bCtr.z, sy = dx * fr.bk.x + dy * fr.bk.y + dz * fr.bk.z, sz = dx * fr.bDir.x + dy * fr.bDir.y + dz * fr.bDir.z; return mixRGB(pal[MAT_FUR], pal[MAT_CREAM], smooth(sy, 0.5, 6.5) * (1 - smooth(sz, 4, 12)) * 0.55); } if (part === P_TAIL) return mixRGB(pal[MAT_FUR], pal[MAT_CREAM], smooth(tailU(fr, wx, wy, wz, u), 0.5, 0.8) * 0.5); return col; }, meta: { scale: 1.0, coats: { golden: Object.assign({}, DOG_BASE, { label: "Golden Retriever", short: "Golden", voice: "dog", fur: "#E2A857", cream: "#F7DDB0", tan: "#C88632", ear: "#D1953F", sticker: "#FFFDF8", rim: "#A97531", rimCrisp: "#8A5C20", rimInward: true, eye: "#3A2313", lid: "#3A2313", pupil: null, fillEye: true, spin: [[255, 240, 210], [170, 112, 44]], shadow: "78,54,28", stickerShadow: "rgba(78,54,28,0.12)", accent: "#E2A857", accentInk: "#FFFFFF", ped: "#E8D2AE", pedSoft: "#EAE3D7", pedDot: "#C8BCAA", yarn: "#7FAE86", yarnHi: "#4E7C56" }) } } });
   makeDog("fox", { HEAD: 0.84, TEMPO: 1.12, EYE_STYLE: "classic", WORD: "YIP", VOICE: "spitz", EARS_FN: FOX_EARS, NO_EAR_RIM: true, EAR_MELT: 3.4, SK: [23.6, 19.8, 20.6], TAIL_THICK: u => 6.2 + sin(u * PI) * 3.2 - Math.pow(u, 4) * 1.6, BODY: { pelvis: [13.6, 17.8], mid: [13.2, 18.0], chest: [15.0, 17.0], neck: [11.2, 13.0], front: [7.2, 6.2], back: [[8.6, 11.8], [7.2, 9.4]], paw: 4.8, foot: [4.4, 6.8, 5.0] }, EAR: { x: 15.2, y: 13.2, z: -2.2, len: 24, flare: 0.1, thick: [2.6, 3.4, 3.8, 3.4, 2.4], wide: [6.4, 8.0, 8.2, 7.0, 4.0] }, UPPER: [ellObj(0, -5.8, 10.6, 11.8, 7.6, 8.4), ellObj(0, -6.0, 17.8, 9.0, 6.4, 6.8), ellObj(0, -6.2, 22.8, 7.0, 5.0, 4.8)], CHIN: { y: -9.0, z: 19.6, rx: 5.2, ry: 2.6, rz: 4.4 }, NOSE: ellObj(0, -3.2, 26.4, 3.2, 2.4, 2.4), MOUTH_CFG: { my: -6.8, mz: 26.6, wScale: 0.94, lipCol: "#2A140C" }, dim: { tailLen: 48, tailR0: 6.0, tailR1: 3.6, eyeAz: 0.46, eyeEl: 0.18, eyeR: 5.0, spinEl: 1.12, spinR: 7 }, SHADE_FN: (part, mat, sub, u, k, wx, wy, wz, fr, pal, col) => { if (part === P_SKULL && sub === SUB_SKULL) { const [lx, ly, lz] = hlCoord(fr, wx, wy, wz), mask = smooth(lz, 6.0, 14.0) * smooth(-ly, -1.0, 4.5) * (1 - smooth(abs(lx), 8.0, 15.0)); return mixRGB(pal[MAT_FUR], pal[MAT_CREAM], mask); } if (part === P_EARL || part === P_EARR) return mixRGB(pal[MAT_EAR], pal[MAT_CREAM], smooth(earU(fr, part, wx, wy, wz), 0.04, 0.2) * 0.3); if (part === P_BODY) { const dx = wx - fr.bCtr.x, dy = wy - fr.bCtr.y, dz = wz - fr.bCtr.z, sy = dx * fr.bk.x + dy * fr.bk.y + dz * fr.bk.z, sz = dx * fr.bDir.x + dy * fr.bDir.y + dz * fr.bDir.z; return mixRGB(pal[MAT_FUR], pal[MAT_CREAM], smooth(sy, 1.5, 7.0) * (1 - smooth(sz, 4, 12)) * 0.75); } if (part >= 1 && part <= 4) return mixRGB(pal[MAT_FUR], pal[MAT_DARK], smooth(legU(fr, part, wx, wy, wz), 0.5, 0.66)); if (part === P_TAIL) return mixRGB(pal[MAT_FUR], pal[MAT_CREAM], smooth(tailU(fr, wx, wy, wz, u), 0.78, 0.88)); return col; }, meta: { scale: 0.98, coats: { fox: Object.assign({}, DOG_BASE, { label: "Red Fox", short: "Fox", voice: "spitz", fur: "#E06A2B", cream: "#FFF4E6", tan: "#2E1B12", dark: "#2E1B12", ear: "#2E1B12", sticker: "#FFFDF8", rim: "#963F16", rimCrisp: "#74300F", rimInward: true, eye: "#F2A93B", lid: "#2B1509", pupil: "#1A0E08", fillEye: false, spin: [[255, 238, 214], [170, 76, 34]], shadow: "76,42,22", stickerShadow: "rgba(76,42,22,0.12)", accent: "#E06A2B", accentInk: "#FFFFFF", ped: "#EAD2BA", pedSoft: "#EAE2D8", pedDot: "#C8B6A4", yarn: "#5C95A8", yarnHi: "#34677A" }) } } });
@@ -1591,34 +1569,10 @@
     coats: { crab: { label: "Crab", short: "Crab", group: "animal", voice: "spitz", fur: "#E5542F", cream: "#FFD7B8", dark: "#8E2A16", sticker: "#FFF8F2", rim: "#A8321A", rimCrisp: "#82220E", rimInward: true, pink: "#FFB9A6", nose: "#3A1610", eye: "#191518", lid: "#191518", pupil: null, fillEye: true, mouth: "#7A1E22", tongue: "#F59AA0", spin: [[255, 190, 150], [160, 52, 26]], shadow: "84,40,26", stickerShadow: "rgba(84,40,26,0.14)", accent: "#E5542F", accentInk: "#FFFFFF", ped: "#F0CDB8", pedSoft: "#EFE3DA", pedDot: "#D1B8A6", heart: "#F08A72", star: "#EAB73C", zCol: "#5A2E20", purrCol: "#C09080", impactCol: "#5A2A1C", yarn: "#4E9AA6", yarnHi: "#2A6A76" } }
   });
 
-  function mkShopCoat(o) {
-    return Object.assign({ group: "shop", stripe: null, pupil: null, fillEye: true, cream: o.fur, tan: o.fur, dark: o.fur, ear: o.fur, light: o.cream || o.fur, eye: "#2B1B14", lid: "#2B1B14", mouth: "#7A2A35", tongue: "#F29CAC", sticker: "#FFFFFF", rim: o.fur, rimCrisp: o.fur, rimInward: true, spin: [[250, 246, 240], [90, 72, 60]], shadow: "60,48,40", stickerShadow: "rgba(60,48,40,0.12)", accent: o.fur, accentInk: "#FFFFFF", ped: "#E4D8CC", pedSoft: "#EAE4DC", pedDot: "#C6BAB0", heart: "#E8929E", star: "#EAB73C", zCol: "#5A4A40", purrCol: "#B0A090", impactCol: "#4A3A30", yarn: "#E29A7A", yarnHi: "#B06648" }, o);
+  function mkCoat(o) {
+    return Object.assign({ group: "animal", stripe: null, pupil: null, fillEye: true, cream: o.fur, tan: o.fur, dark: o.fur, ear: o.fur, light: o.cream || o.fur, eye: "#2B1B14", lid: "#2B1B14", mouth: "#7A2A35", tongue: "#F29CAC", sticker: "#FFFFFF", rim: o.fur, rimCrisp: o.fur, rimInward: true, spin: [[250, 246, 240], [90, 72, 60]], shadow: "60,48,40", stickerShadow: "rgba(60,48,40,0.12)", accent: o.fur, accentInk: "#FFFFFF", ped: "#E4D8CC", pedSoft: "#EAE4DC", pedDot: "#C6BAB0", heart: "#E8929E", star: "#EAB73C", zCol: "#5A4A40", purrCol: "#B0A090", impactCol: "#4A3A30", yarn: "#E29A7A", yarnHi: "#B06648" }, o);
   }
-  COATS.ragdoll = mkShopCoat({ label: "Ragdoll", short: "Ragdoll", group: "cat", animal: "cat", voice: "calico", fur: "#F6EFE6", cream: "#FFFDF9", dark: "#6B4A38", tan: "#8A6852", eye: "#5B9BE6", lid: "#5B9BE6", pupil: "#14181F", fillEye: false, sticker: "#FFFFFF", rim: "#CDBBA8", rimCrisp: "#AD9A86", spin: [[255, 252, 246], [120, 92, 72]], shadow: "70,56,46", accent: "#6B4A38" });
-  const SHOP_PETS = {
-    tiger: { animal: "cat", voice: "black", label: "Tiger", short: "Tiger", fur: "#F08A2E", stripe: "#2A1A10", eye: "#FFF3D6", lid: "#4A1F06", pupil: "#1D0D04", fillEye: false, dark: "#2A1A10", cream: "#FFF3E0", rim: "#B85E1C", rimCrisp: "#964714", spin: [[255, 240, 214], [190, 92, 20]], shadow: "66,38,14", accent: "#F08A2E" },
-    lion: { animal: "spitz", voice: "dog", label: "Lion", short: "Lion", fur: "#D9A24E", cream: "#F8E3B8", tan: "#8E5A22", dark: "#8E5A22", eye: "#3A2313", lid: "#3A2313", pupil: null, sticker: "#FFFDF8", rim: "#93601F", rimCrisp: "#744813", spin: [[255, 238, 205], [150, 96, 36]], shadow: "76,52,22", accent: "#D9A24E" },
-    wolf: { animal: "dog", voice: "dog", label: "Wolf", short: "Wolf", fur: "#7E8794", cream: "#E9EDF2", tan: "#D4DAE1", dark: "#2D333C", ear: "#3B424D", eye: "#FFE9A8", lid: "#1E232B", pupil: "#14181E", fillEye: false, sticker: "#F9FBFD", rim: "#4A525E", rimCrisp: "#363D47", spin: [[240, 244, 250], [70, 78, 90]], shadow: "40,46,56", eye2: "#FFE9A8", accent: "#7E8794" },
-    panda: { animal: "tuxedo", voice: "tuxedo", label: "Panda", short: "Panda", fur: "#1C1D22", light: "#FAF8F4", eye: "#2B211D", lid: "#2B211D", pupil: null, fillEye: true, sticker: "#FFFFFF", rim: "#3F4148", rimCrisp: "#565860", spin: [[250, 248, 244], [70, 72, 80]], shadow: "30,32,38", accent: "#4E8E64" },
-    penguin: { animal: "tuxedo", voice: "stoat", label: "Penguin", short: "Penguin", fur: "#1A1D25", light: "#FCFCFA", eye: "#2B211D", lid: "#2B211D", pupil: null, fillEye: true, sticker: "#FFFFFF", rim: "#3A3F4C", rimCrisp: "#4E5464", mouth: "#D98A2E", tongue: "#F2A64A", spin: [[248, 250, 252], [50, 56, 70]], shadow: "24,28,38", accent: "#3D7EA6" },
-    capybara: { animal: "stoat", voice: "stoat", label: "Capybara", short: "Capybara", fur: "#A67B4E", cream: "#E5C9A4", dark: "#6E4E2E", pink: "#D9B7A6", nose: "#3A2A1C", eye: "#191518", lid: "#191518", sticker: "#FFFBF4", rim: "#5F4226", rimCrisp: "#48301A", spin: [[230, 200, 164], [110, 78, 48]], shadow: "56,42,28", accent: "#A67B4E" },
-    axolotl: { animal: "stoat", voice: "lamb", label: "Axolotl", short: "Axolotl", fur: "#F8B7C6", cream: "#FFE3EC", dark: "#E58AA2", pink: "#FF8FAE", nose: "#B05A74", eye: "#191518", lid: "#191518", sticker: "#FFFFFF", rim: "#D97C96", rimCrisp: "#B85E78", spin: [[255, 226, 236], [228, 132, 158]], shadow: "88,56,66", accent: "#E8709A" },
-    sphynx: { animal: "cat", voice: "calico", label: "Sphynx", short: "Sphynx", fur: "#E8B49C", cream: "#F6D4C2", dark: "#C98E76", tan: "#D9A088", eye: "#7CD4E8", lid: "#5A3A2C", pupil: "#1A1210", fillEye: false, sticker: "#FFF8F4", rim: "#A87058", rimCrisp: "#8A5640", spin: [[255, 226, 212], [160, 104, 84]], shadow: "72,48,40", accent: "#C98E76" },
-    bordercollie: { animal: "collie", voice: "collie", label: "Border Collie", short: "Border Collie", fur: "#1D1F25", dark: "#15161A", ear: "#15161A", cream: "#FAF8F2", eye: "#2A1F1B", lid: "#2A1F1B", pupil: null, fillEye: true, sticker: "#FFFFFF", rim: "#3C3F48", rimCrisp: "#2A2C33", spin: [[250, 246, 238], [48, 50, 60]], shadow: "36,36,42", accent: "#D89A34" },
-    husky: { animal: "spitz", voice: "spitz", label: "Husky", short: "Husky", fur: "#6E7683", cream: "#F7F8FA", tan: "#4A5260", dark: "#4A5260", ear: "#4A5260", eye: "#7FD6F2", lid: "#2B3038", pupil: "#14181E", fillEye: false, sticker: "#FFFFFF", rim: "#3F4652", rimCrisp: "#2E343E", spin: [[244, 248, 252], [92, 102, 118]], shadow: "42,48,58", accent: "#5F8FB0" },
-    shiba: { animal: "spitz", voice: "spitz", label: "Shiba Inu", short: "Shiba", fur: "#E39A4A", cream: "#FFF5E6", tan: "#F7E2C4", dark: "#B87A32", ear: "#D18A3C", eye: "#3A2313", lid: "#3A2313", pupil: null, fillEye: true, sticker: "#FFFDF8", rim: "#A66928", rimCrisp: "#84501A", spin: [[255, 240, 214], [180, 116, 50]], shadow: "76,52,24", accent: "#E39A4A" },
-    bunny: { animal: "lamb", voice: "lamb", label: "Bunny", short: "Bunny", fur: "#F5EFE8", cream: "#FFFFFF", face: "#F7D9D6", pink: "#F2B8C0", hoof: "#D9B7AE", nose: "#D98A96", eye: "#3A2313", lid: "#3A2313", pupil: null, fillEye: true, sticker: "#FFFFFF", rim: "#D4C4B6", rimCrisp: "#B6A492", spin: [[255, 250, 244], [214, 186, 176]], shadow: "78,66,60", accent: "#E8A2AE" },
-    hamster: { animal: "stoat", voice: "stoat", label: "Hamster", short: "Hamster", fur: "#E8B665", cream: "#FFF7E8", dark: "#B8833A", pink: "#F5C9B8", nose: "#8A4A3A", eye: "#191518", lid: "#191518", sticker: "#FFFBF2", rim: "#B07E38", rimCrisp: "#8E6226", spin: [[255, 242, 214], [180, 130, 62]], shadow: "76,56,30", accent: "#E8B665" },
-    guineapig: { animal: "stoat", voice: "stoat", label: "Guinea Pig", short: "Guinea Pig", fur: "#8B5E3C", cream: "#F3E4D0", dark: "#5A3A22", pink: "#E8C8B8", nose: "#3A2418", eye: "#191518", lid: "#191518", sticker: "#FFFBF6", rim: "#5A3A22", rimCrisp: "#422814", spin: [[232, 206, 178], [92, 62, 40]], shadow: "58,44,32", accent: "#8B5E3C" },
-    raccoon: { animal: "stoat", voice: "stoat", label: "Raccoon", short: "Raccoon", fur: "#8E9199", cream: "#F2F2F0", dark: "#2A2C33", pink: "#E8D4D0", nose: "#1E2026", eye: "#191518", lid: "#191518", sticker: "#FCFCFA", rim: "#5A5E68", rimCrisp: "#444852", spin: [[240, 242, 246], [80, 84, 94]], shadow: "44,46,54", accent: "#6E727C" },
-    koala: { animal: "stoat", voice: "stoat", label: "Koala", short: "Koala", fur: "#9AA0A8", cream: "#F5F5F3", dark: "#6A7078", pink: "#D9C8C4", nose: "#2A2C32", eye: "#191518", lid: "#191518", sticker: "#FCFCFA", rim: "#646A74", rimCrisp: "#4C525C", spin: [[242, 244, 246], [104, 110, 120]], shadow: "52,56,64", accent: "#7E8A96" },
-    sloth: { animal: "stoat", voice: "lamb", label: "Sloth", short: "Sloth", fur: "#A88A62", cream: "#EBDCC2", dark: "#5E4830", pink: "#E0C8B4", nose: "#3A2C1E", eye: "#191518", lid: "#191518", sticker: "#FFFBF4", rim: "#6A5338", rimCrisp: "#51402A", spin: [[236, 220, 196], [112, 90, 64]], shadow: "62,50,36", accent: "#A88A62" },
-    otter: { animal: "stoat", voice: "stoat", label: "Otter", short: "Otter", fur: "#7A5236", cream: "#F1E2CC", dark: "#4A2E1C", pink: "#E0C0B0", nose: "#2A1A10", eye: "#191518", lid: "#191518", sticker: "#FFFBF6", rim: "#4E321E", rimCrisp: "#382212", spin: [[224, 196, 166], [80, 54, 36]], shadow: "52,38,28", accent: "#4E8A9A" },
-    ferret: { animal: "stoat", voice: "stoat", label: "Ferret", short: "Ferret", fur: "#F3E3C8", cream: "#FFF8EE", dark: "#8A6A4A", pink: "#F2C6C0", nose: "#B07A80", eye: "#191518", lid: "#191518", sticker: "#FFFDF8", rim: "#B8A07E", rimCrisp: "#96805E", spin: [[255, 248, 236], [180, 148, 112]], shadow: "74,62,48", accent: "#8A6A4A" },
-    chihuahua: { animal: "dog", voice: "spitz", label: "Chihuahua", short: "Chihuahua", fur: "#C99762", cream: "#F5E3C8", tan: "#A87848", dark: "#8A5E34", ear: "#B28252", eye: "#3A2313", lid: "#3A2313", pupil: "#1D0D04", fillEye: false, sticker: "#FFFCF6", rim: "#8A5E34", rimCrisp: "#6C4622", spin: [[250, 232, 204], [140, 98, 58]], shadow: "64,46,28", accent: "#C99762" },
-    bear: { animal: "collie", voice: "dog", label: "Bear", short: "Bear", fur: "#7B4A2A", dark: "#5A331C", ear: "#5A331C", cream: "#C99A6A", tan: "#A87448", eye: "#2A1A10", lid: "#2A1A10", pupil: null, fillEye: true, sticker: "#FFFBF5", rim: "#4A2A16", rimCrisp: "#361E0E", spin: [[230, 196, 160], [92, 56, 32]], shadow: "54,36,24", accent: "#7B4A2A" }
-  };
-  for (const k in SHOP_PETS) { const d = Object.assign({}, SHOP_PETS[k]); d.animal = d.animal || "cat"; COATS[k] = mkShopCoat(d); }
+  COATS.ragdoll = mkCoat({ label: "Ragdoll", short: "Ragdoll", group: "cat", animal: "cat", voice: "calico", fur: "#F6EFE6", cream: "#FFFDF9", dark: "#6B4A38", tan: "#8A6852", eye: "#5B9BE6", lid: "#5B9BE6", pupil: "#14181F", fillEye: false, sticker: "#FFFFFF", rim: "#CDBBA8", rimCrisp: "#AD9A86", spin: [[255, 252, 246], [120, 92, 72]], shadow: "70,56,46", accent: "#6B4A38" });
 
   setActiveCoatVars(curCoatKey);
 
@@ -2101,7 +2055,7 @@
     let root = { x: toWX(ptr.x) - reach * sin(cfg.heading), z: toWZ(ptr.y) - reach * cos(cfg.heading) }, rVel = { x: 0, z: 0 }, yaw = cfg.heading, yawV = 0, yawDir = 0, wantYaw = cfg.heading;
     let goal = { x: toWX(ptr.x), z: toWZ(ptr.y) }, dash = null, backT = 0, backing = false, evade = 0, turnTo = null;
     let gait = "idle", gaitT = 0, idleT = 0, walkLag = 0, runLag = 0, airY = 0, airBias = 0, speedE = 0, calmT = 0, anchor = { x: ptr.x, y: ptr.y }, wakeMin = 0, cur = { name: "idle", t: 0 };
-    let isLoad = false, loadUntil = 0, spinT = 0, spinA = 0, paw = null, pawQ = [], waitPaw = null, meowS = null, grab = null;
+    let isLoad = false, loadUntil = 0, spinT = 0, spinA = 0, paw = null, pawQ = [], waitPaw = null, meowS = null, grab = null, carryOn = false, carryG = 0;
     const scrollS = { d: 0, dir: 1, rate: 0, until: -1e9, demo: -1e9 }, pCur = new Float64Array(NF), pPrv = new Float64Array(NF), pTgt = new Float64Array(NF), pOff = new Float64Array(NF), pVel = new Float64Array(NF);
     let blend = null, lastDt = 1 / 60, fxPh = 0, eyePh = 0, lastState = "idle", lastOut = null;
     const spr = { vx: 0, vz: 0, tx: 0, tz: 0, ax: 0, az: 0 }, tw = { x: 0, v: 0 }, look = { yaw: 0, ex: 0, ey: 0, w: 1 }, feet = {};
@@ -2121,12 +2075,17 @@
     const scroll = (dx, dy, t) => { const v = abs(dy) >= abs(dx) ? +dy : +dx; if (!v || !isFinite(v)) return; scrollS.d += clamp(v, -600, 600); scrollS.dir = Math.sign(v); scrollS.until = max(scrollS.until, (t != null && isFinite(t) ? min(t, now + 100) : now) + TUNE.roll.quiet * 1000); };
     const wakeUp = fast => { const n = cur.name; if (n === "sit" || n === "loading" || n === "roll" || n === "knead" || n === "hop" || n === "dance" || (n === "lieDown" && cur.t < facts.sitAt + 0.12)) { enter("idle", 0.17); gait = "idle"; idleT = 0; } else if (n === "purr360" || isAction(n)) { enter("idle", 0.16); gait = "idle"; idleT = 0; } else if (n === "lieDown" || n === "sleep") { enter("wake", n === "sleep" ? 0.05 : 0.12); cur.full = !fast; if (fast && !reduced) airBias = 1; } else if (n === "wake" && fast && cur.full) { if (cur.t > facts.riseAt) { enter("idle", 0.16); gait = "idle"; idleT = 0; } else cur.full = false; } };
     const queuePaw = side => { if (cur.name === "purr360" || isAction(cur.name)) enter("idle", 0.12); if (isRest(cur.name) || cur.name === "wake" || cur.name === "loading" || cur.name === "roll" || cur.name === "hop") { enter("idle", 0.13); idleT = 0; gait = "idle"; } if (!paw) { paw = { side, t: 0, hit: false }; pawQ = []; } else if (pawQ.length < 3) pawQ.push(side); else pawQ[2] = side; };
-    const press = (side, x, y, t) => { if (!PAW_CLIP[side]) side = "left"; if (isFinite(x) && isFinite(y) && x != null && y != null) pointerMove(x, y, t); calmT = 0; anchor.x = ptr.x; anchor.y = ptr.y; wakeMin = 0; if (cur.name === "spinFall" || (grab && grab.on)) return; if (waitPaw) { waitPaw.push(side); if (waitPaw.length > 3) waitPaw.shift(); return; } if (dash) { wakeUp(true); waitPaw = [side]; return; } queuePaw(side); };
+    const press = (side, x, y, t) => { if (!PAW_CLIP[side]) side = "left"; if (isFinite(x) && isFinite(y) && x != null && y != null) pointerMove(x, y, t); calmT = 0; anchor.x = ptr.x; anchor.y = ptr.y; wakeMin = 0; if (cur.name === "spinFall" || (grab && grab.on) || carryOn) return; if (waitPaw) { waitPaw.push(side); if (waitPaw.length > 3) waitPaw.shift(); return; } if (dash) { wakeUp(true); waitPaw = [side]; return; } queuePaw(side); };
     const meow = (loud = 1) => { if (cur.name === "spinFall") return; loud = isFinite(loud) ? clamp(+loud, 0, 1) : 1; calmT = 0; wakeMin = 0; anchor.x = ptr.x; anchor.y = ptr.y; emit("meow", { loud }); if (cur.name === "lieDown" || cur.name === "sleep" || cur.name === "wake" || isAction(cur.name)) { enter("idle", 0.16); idleT = 0; gait = "idle"; } meowS = { t: 0, clock: 0, loud, to: loud, sawAudio: false }; };
-    const doGrab = o => { if (cur.name === "spinFall") return false; o = o || {}; turnTo = null; pawQ = []; waitPaw = null; paw = null; wakeMin = 0; if (cur.name !== "idle") { enter("idle", 0.16); idleT = 0; gait = "idle"; } const prev = grab; grab = { on: true, g: prev ? prev.g : 0, h: o.height || 0, dy: o.dy || 0, off: prev ? prev.off : 0, t: prev ? prev.t : 0, until: o.until || Infinity, x: 0, z: 0 }; return true; };
+    const doGrab = o => { if (cur.name === "spinFall") return false; o = o || {}; carryOn = false; turnTo = null; pawQ = []; waitPaw = null; paw = null; wakeMin = 0; if (cur.name !== "idle") { enter("idle", 0.16); idleT = 0; gait = "idle"; } const prev = grab; grab = { on: true, g: prev ? prev.g : 0, h: o.height || 0, dy: o.dy || 0, off: prev ? prev.off : 0, t: prev ? prev.t : 0, until: o.until || Infinity, x: 0, z: 0 }; return true; };
     const doDrop = () => { if (grab) grab.on = false; };
+    const doCarry = on => {
+      on = !!on;
+      if (on) { if (cur.name === "spinFall") return false; if (grab) doDrop(); turnTo = null; pawQ = []; waitPaw = null; paw = null; wakeMin = 0; if (cur.name !== "idle") { enter("idle", 0.16); idleT = 0; gait = "idle"; } }
+      carryOn = on; return true;
+    };
     const trigger = name => {
-      if (grab && grab.until < Infinity) doDrop(); if (!CLIPS[name]) return; dash = null; turnTo = null;
+      if (carryOn) return; if (grab && grab.until < Infinity) doDrop(); if (!CLIPS[name]) return; dash = null; turnTo = null;
       const reset = () => { calmT = 0; anchor.x = ptr.x; anchor.y = ptr.y; wakeMin = 28; };
       const ps = Object.keys(PAW_CLIP).find(k => PAW_CLIP[k] === name); if (ps) { if (cur.name !== "spinFall") { queuePaw(ps); calmT = 0; } return; }
       paw = null; pawQ = []; waitPaw = null;
@@ -2196,7 +2155,7 @@
       if (holdNow) { const sx = toWX(shakeInfo.x), sz = toWZ(shakeInfo.y); if (holdW < 0.02) { holdX = sx; holdZ = sz; } holdX += (sx - holdX) * (1 - Math.exp(-dt / 0.1)); holdZ += (sz - holdZ) * (1 - Math.exp(-dt / 0.1)); if (hypot(wx - holdX, wz - holdZ) > toWX(shakeInfo.len) * 1.25 + 40) shakeInfo = { n: 0, kind: null }; }
       holdW += ((holdNow ? 1 : 0) - holdW) * (1 - Math.exp(-dt / 0.05)); if (holdW < 0.003) holdW = 0; if (holdW) { gt.x = mix(gt.x, holdX, holdW); gt.z = mix(gt.z, holdZ, holdW); gv.x *= 1 - holdW; gv.z *= 1 - holdW; }
       if (cur.name === "purr360") { gt.x = cur.hx; gt.z = cur.hz; gv.x = gv.z = 0; }
-      const calm = cur.name === "idle" && !grab && !paw && !dash && !holdW && gait === "idle";
+      const calm = cur.name === "idle" && !grab && !carryOn && !paw && !dash && !holdW && gait === "idle";
       if (calm && !turnTo && !isSpin(cur.name) && calmT > (wantLoad ? 0.2 : TUNE.faceAfter)) { const nh = niceHeading(); if (abs(wrapAngle(nh - yaw)) > 0.25) turnTo = { to: nh, w: 95 / reach }; }
       if (calm && !turnTo && meowS && meowS.t < 0.5 && cos(yaw) < 0.45) turnTo = { to: niceHeading(), w: 330 / reach };
       if (turnTo && (abs(wrapAngle(turnTo.to - yaw)) < 0.03 || paw)) turnTo = null;
@@ -2230,7 +2189,7 @@
       }
       airBias += (aJump - airBias) * (1 - Math.exp(-dt / 0.03));
       const sitDelay = curAnimal.kind === "stoat" ? 2.4 : TUNE.sitAfter;
-      if (cur.name === "idle" && !paw && !waitPaw && !dash && !turnTo && !holdW && gait === "idle" && (calm || reduced)) { if (wantLoad) { if (calmT > 0.22) enter("loading", 0.3); } else if (calmT > sitDelay) enter("sit", 0.34); }
+      if (cur.name === "idle" && !carryOn && !paw && !waitPaw && !dash && !turnTo && !holdW && gait === "idle" && (calm || reduced)) { if (wantLoad) { if (calmT > 0.22) enter("loading", 0.3); } else if (calmT > sitDelay) enter("sit", 0.34); }
       if (cur.name === "loading") { if (moved) { enter("idle", 0.16); gait = "idle"; idleT = 0; } else if (!wantLoad) { enter("sit", 0.2, cur.t % 1); calmT = max(calmT, sitDelay); } }
       let pose; const cname = cur.name;
       if (cname === "idle") { if (gait === "idle") pose = getClipPose("idle", reduced ? 0 : frac(idleT), yaw); else if (reduced && airY > 0) pose = getClipPose("idle", 0, yaw); else { pose = getClipPose(gait, gaitT, yaw); if (stScale > 1) for (const k of LEG_KEYS) pose[k].z = facts.gait[gait].mid[k] + (pose[k].z - facts.gait[gait].mid[k]) * stScale; } }
@@ -2249,6 +2208,13 @@
         if (cname === "spinFall" || (!grab.on && grab.g < 0.01)) grab = null;
         else { const sp = stretchBaseAt(reduced ? 0 : frac(grab.t / CLIPS.stretch.duration), grab.h), g = grab.g; for (const [k, wt] of [["pelvis", 0.85], ["chest", 0.9], ["head", 0.9], ["earL", 1], ["earR", 1], ["tail", 0.9]]) for (const f in pose[k]) pose[k][f] = mix(pose[k][f], sp[k][f], g * wt); for (const k of ["legBL", "legBR"]) pose[k].z += -5 * g; for (const k of ["legFL", "legFR"]) for (const f in pose[k]) pose[k][f] = mix(pose[k][f], sp[k][f], g); }
       }
+      carryG += ((carryOn ? 1 : 0) - carryG) * (1 - Math.exp(-dt / 0.07));
+      const cg = cname === "spinFall" ? 0 : carryG;
+      if (cg > 0.002) {
+        const bob = 1.1 * sin(now * 0.0065);
+        for (const [k, sd] of [["legFL", 1], ["legFR", -1]]) { const l = pose[k]; l.x = mix(l.x, sd * 4.4, cg); l.y = mix(l.y, 27.5 + bob, cg); l.z = mix(l.z, 30.5, cg); l.curl = mix(l.curl, 0.5, cg); }
+        pose.chest.y += 1.4 * cg; pose.chest.z += 1.2 * cg; pose.head.pitch += 5 * DEG * cg; pose.head.y -= 1.2 * cg; pose.tail.lift += 14 * DEG * cg;
+      }
       if (meowS) {
         meowS.clock += dt; meowS.loud += (meowS.to - meowS.loud) * (1 - Math.exp(-dt / 0.05)); calmT = min(calmT, 0.1);
         const liveLvl = Sound.sampleMouthLevel(), playing = Sound.isMouthActive(), pending = Sound.isPending(); if (playing) meowS.sawAudio = true;
@@ -2264,7 +2230,7 @@
           else { pose.mouth.open = 0; pose.fx.meow = 0; }
         }
       } else Sound.sampleMouthLevel();
-      const activeLegs = paw ? PAW_LEGS[paw.side] : (grab && grab.g > 0.02 ? PAW_LEGS.both : []); packPose(pose, pTgt);
+      const activeLegs = paw ? PAW_LEGS[paw.side] : (grab && grab.g > 0.02 ? PAW_LEGS.both : (cg > 0.02 ? PAW_LEGS.both : [])); packPose(pose, pTgt);
       if (blend) {
         if (blend.fresh) { blend.fresh = false; for (let i = 0; i < NF; i++) { let d = pCur[i] - pTgt[i], v = pCur[i] - pPrv[i]; if (FLAT_FIELDS[i][2]) { d = wrapAngle(d); v = wrapAngle(v); } v /= lastDt; const lim = 3 * abs(d) / blend.dur; pOff[i] = d; pVel[i] = v * d > 0 ? Math.sign(v) * min(abs(v), lim * 0.5) : Math.sign(v) * min(abs(v), lim); } }
         blend.t += dt; const q0 = quinticStep(blend.dur, blend.t), q1 = quinticStep(blend.dur * 1.6, blend.t);
@@ -2309,14 +2275,15 @@
         f.x = nx; f.z = nz; f.y = l.y + f.h; const dx = nx - rx, dz = nz - rz; l.x = dx * fcy - dz * fsy; l.z = dx * fsy + dz * fcy; l.y = f.y; l.curl = f.curl;
       }
       pose.root.yaw += yaw;
-      const stateName = cname === "spinFall" ? cname : paw ? PAW_CLIP[paw.side] : (grab && grab.on) ? "stretch" : meowS ? "meow" : (cname === "purr360" || cname === "roll") ? cname : wantLoad ? "loading" : cname === "idle" ? (turnTo ? "walk" : gait) : cname;
-      const out = lastOut = { pose, x: toSX(root.x), y: toSY(root.z), scale, state: stateName, hotspot: { x: ptr.x, y: ptr.y }, grip: grab && grab.g > 0.02 ? { x: toSX(grab.x), y: toSY(grab.z), g: grab.g, on: grab.on } : null, away: hypot(toSX(root.x + reach * sin(yaw)) - ptr.x, toSY(root.z + reach * cos(yaw)) - ptr.y) };
+      const fl = feet.legFL, fr = feet.legFR, ccx = (fl.x + fr.x) / 2 + sin(yaw) * 4, ccy = ((fl.z + fr.z) / 2 * SE - (fl.y + fr.y) / 2 * CE);
+      const stateName = cname === "spinFall" ? cname : paw ? PAW_CLIP[paw.side] : (grab && grab.on) ? "stretch" : (carryOn || carryG > 0.02) ? "carry" : meowS ? "meow" : (cname === "purr360" || cname === "roll") ? cname : wantLoad ? "loading" : cname === "idle" ? (turnTo ? "walk" : gait) : cname;
+      const out = lastOut = { pose, x: toSX(root.x), y: toSY(root.z), scale, state: stateName, hotspot: { x: ptr.x, y: ptr.y }, grip: grab && grab.g > 0.02 ? { x: toSX(grab.x), y: toSY(grab.z), g: grab.g, on: grab.on } : null, carry: (carryOn || carryG > 0.02) && cg > 0.002 ? { x: toSX(ccx), y: ccy * scale, g: cg, on: carryOn } : null, away: hypot(toSX(root.x + reach * sin(yaw)) - ptr.x, toSY(root.z + reach * cos(yaw)) - ptr.y) };
       if (stateName !== lastState) { const prev = lastState; lastState = stateName; emit("state", { state: stateName, prev }); }
       if (paw && paw.now) { paw.now = false; emit("hit", { side: paw.side, x: ptr.x, y: ptr.y }); }
       return out;
     };
     return {
-      pointerMove, pointerLeave, press, scroll, meow, grab: doGrab, drop: doDrop, trigger, update,
+      pointerMove, pointerLeave, press, scroll, meow, grab: doGrab, drop: doDrop, carry: doCarry, trigger, update,
       setLoading(v) { isLoad = !!v; if (!v) loadUntil = 0; },
       setBounds(w, h) { boundW = w > 0 ? w : Infinity; boundH = h > 0 ? h : Infinity; const cx = clamp(ptr.x, 0, boundW), cy = clamp(ptr.y, 0, boundH); if (cx !== ptr.x || cy !== ptr.y) { ptr.x = cx; ptr.y = cy; ptr.hist.length = 0; shake.reset(); startDash(); } },
       setScale(ns) { if (!(ns > 0) || ns === scale) return; const ox = toWX(ptr.x), oz = toWZ(ptr.y); scale = ns; const dx = toWX(ptr.x) - ox, dz = toWZ(ptr.y) - oz; root.x += dx; root.z += dz; goal.x += dx; goal.z += dz; holdX += dx; holdZ += dz; if (cur.hx != null) { cur.hx += dx; cur.hz += dz; } if (grab) { grab.x += dx; grab.z += dz; } if (paw && paw.hx != null) { paw.hx += dx; paw.hz += dz; } for (const k in feet) { const f = feet[k]; f.x += dx; f.z += dz; if (f.step) { f.step.x += dx; f.step.z += dz; if (f.step.tx != null) { f.step.tx += dx; f.step.tz += dz; } } } },
@@ -2583,23 +2550,17 @@
   paintVol(Vol.level);
   Sound.setVolume(Vol.mute ? 0 : Vol.level, false);
 
-  /* 8b. CAT CURSOR 2.0 — PET SHOP, CUSTOMIZE PANEL, SHARED PREFS */
+  /* 8b. CAT CURSOR 2.0 — CUSTOMIZE PANEL, SHARED PREFS */
   const setPref = (key, value) => { if (TAURI && TAURI.core) TAURI.core.invoke("set_pref", { key, value }).catch(() => {}); };
   let ccEnabled = true, ccKeep = true, ccFront = true, ccStay = true, ccCapture = true, ccFps = 60;
-  const SHOP_KEYS = ["tiger", "lion", "wolf", "panda", "penguin", "capybara", "axolotl", "sphynx", "bordercollie", "husky", "shiba", "bunny", "hamster", "guineapig", "raccoon", "koala", "sloth", "otter", "ferret", "chihuahua", "bear"];
   const FUR_SWATCHES = ["", "#FAF3E5", "#E2A857", "#E06A2B", "#C85A2A", "#EE8E35", "#8A4F2A", "#7E8794", "#1C1D22", "#F6EFE6", "#F8B7C6", "#A67B4E", "#6E7683", "#C99762"];
   const EYE_SWATCHES = ["", "#EAB73C", "#A6D44E", "#5B9BE6", "#7CD4E8", "#F2A93B", "#FFE9C6", "#E8A0B4", "#2B1B14", "#FFFFFF", "#B46BF2", "#F25C54"];
   function syncCzVol() { const r = $("cz-vol"); if (!r) return; r.value = Sound.getVolume(); $("cz-vol-lbl").textContent = Math.round(Sound.getVolume()) + "%"; }
-  function paintShopGrid() {
-    const g = $("shop-grid"); if (!g) return;
-    if (!g.children.length) g.innerHTML = SHOP_KEYS.map(k => `<button type="button" class="shop-card" data-coat="${k}" title="${COATS[k].label}"><canvas></canvas><span>${COATS[k].short}</span></button>`).join("");
-    for (const b of g.children) { const k = b.dataset.coat; b.classList.toggle("on", k === curCoatKey); b.setAttribute("aria-pressed", String(k === curCoatKey)); paintPetAvatar(b.querySelector("canvas"), k); }
-  }
   function selectPet(k) {
     if (!COATS[k]) return;
     curCoatKey = k; CUSTOM_COAT = k; setActiveCoatVars(curCoatKey);
     try { localStorage.setItem("cat-studio-coat", k); } catch (_) {}
-    setPref("pet", k); refreshAppearance(); paintShopGrid();
+    setPref("pet", k); refreshAppearance();
   }
   function buildSwatches(el, list, kind, fallback) {
     el.innerHTML = list.map(c => c ? `<button type="button" class="cz-sw" data-hex="${c}" style="background:${c}" title="${c}" aria-label="${c}"></button>` : `<button type="button" class="cz-sw auto" data-hex="" title="Default" aria-label="Default"></button>`).join("") + `<label class="cz-pick" title="Custom colour"><input type="color" id="cz-${kind}-pick" value="${fallback}" aria-label="Custom ${kind} colour"></label>`;
@@ -2624,10 +2585,6 @@
   const toggleCompanion = () => { ccEnabled = !ccEnabled; syncCustomizeUI(); setPref("enabled", ccEnabled); toastMsg(ccEnabled ? "Cursor companion on" : "Cursor companion off — Alt+Shift+C toggles"); };
   $("companion-btn").addEventListener("click", toggleCompanion);
   $("cz-enabled").addEventListener("click", toggleCompanion);
-  $("shop-btn").addEventListener("click", () => { paintShopGrid(); $("shop-modal").classList.add("open"); });
-  $("shop-close").addEventListener("click", () => $("shop-modal").classList.remove("open"));
-  $("shop-modal").addEventListener("click", e => { if (e.target === $("shop-modal")) $("shop-modal").classList.remove("open"); });
-  $("shop-grid").addEventListener("click", e => { const b = e.target.closest(".shop-card"); if (b) selectPet(b.dataset.coat); });
   $("customize-btn").addEventListener("click", () => { syncCustomizeUI(); $("customize-modal").classList.add("open"); });
   $("cz-close").addEventListener("click", () => $("customize-modal").classList.remove("open"));
   $("customize-modal").addEventListener("click", e => { if (e.target === $("customize-modal")) $("customize-modal").classList.remove("open"); });
@@ -2652,6 +2609,7 @@
     const svgFor = f => `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M13 3.5h25.5L53 18v40.5a2 2 0 0 1-2 2H13a2 2 0 0 1-2-2v-53a2 2 0 0 1 2-2z" fill="#fdfdfd" stroke="rgba(0,0,0,.18)" stroke-width=".7"/>${f.kind === "zip" ? '<path d="M31 4v32" stroke="#a9a9ae" stroke-width="4" stroke-dasharray="2.4 2.4"/><rect x="28" y="35" width="6" height="9" rx="1.6" fill="#a9a9ae"/>' : '<path d="M18 25h28M18 30h24M18 35h27M18 40h16" stroke="#c9c9ce" stroke-width="1.6" stroke-linecap="round"/>'}<path d="M38.5 3.5V16a2 2 0 0 0 2 2H53z" fill="#e9e9ec" stroke="rgba(0,0,0,.15)" stroke-width=".7" stroke-linejoin="round"/><text x="32" y="54.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#8c8c91">${f.kind === "zip" ? "ZIP" : "TXT"}</text>${f.kind === "alias" ? '<rect x="6" y="46" width="16" height="16" rx="3" fill="#fff" stroke="rgba(0,0,0,.22)" stroke-width=".7"/><path d="M10 58.5c0-5 2.5-7 7-7M14 48.7l3.5 2.8-3.5 2.8" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' : ""}</svg>`;
     const place = f => { f.el.style.left = clamp(f.x * max(1, pgW - 92), 8, max(8, pgW - 92)) + "px"; f.el.style.top = clamp(f.y * max(1, pgH - 108), 10, max(10, pgH - 108)) + "px"; };
     const move = (f, sx, sy) => { const r = $("pg-stage").getBoundingClientRect(); f.x = clamp((sx - r.left) / max(1, pgW - 92), 0, 1); f.y = clamp((sy - r.top) / max(1, pgH - 108), 0, 1); place(f); };
+    const hold = (f, px, py) => { f.el.style.left = clamp(px - 41, 0, max(0, pgW - 84)) + "px"; f.el.style.top = clamp(py - 50, 0, max(0, pgH - 92)) + "px"; };
     const paint = f => { f.el.querySelector(".pic").innerHTML = svgFor(f); f.el.querySelector(".name").innerHTML = (f.tag ? `<u style="background:${TAGS[f.tag]}"></u>` : "") + esc(f.name); f.el.setAttribute("aria-label", f.name); };
     const unique = n => { const [, b, ex] = /^(.*?)(\.[^.]*)?$/.exec(n); let o = n, i = 2; while (list.some(f => f.name === o)) o = `${b} ${i++}${ex || ""}`; return o; };
     const dupName = n => { const [, b, ex] = /^(.*?)(\.[^.]*)?$/.exec(n); return unique(b.replace(/ copy( \d+)?$/, "") + " copy" + (ex || "")); };
@@ -2687,7 +2645,7 @@
     const openMenu = (f, x, y, kbd) => { closeMenus(); sel(f); const m = buildMenu([["Open", () => openText(f)], ["Open With", [["TextEdit (default)", () => openText(f)], "-", ["Other…"]]], "-", ["Move to Trash", () => remove(f)], "-", ["Get Info", () => openInfo(f)], ["Rename", () => rename(f)], [`Compress “${f.name}”`, () => spawn(unique(f.name.replace(/\.zip$/, "") + ".zip"), "zip")], ["Duplicate", () => spawn(dupName(f.name), f.kind)], ["Make Alias", () => spawn(unique(f.name + " alias"), "alias")], ["Quick Look", () => openText(f)], "-", { tags: f }, "-", [clipLabel("dance"), () => ctrl.trigger("dance")], [clipLabel("bellyRub"), () => ctrl.trigger("bellyRub")]], x + 2, y + 2); m.owner = f; if (kbd) m.hi(m.querySelector("[role=menuitem]")); };
     addEventListener("keydown", e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z" && trash.length && curTab === "pg" && !e.target.closest("input")) { e.preventDefault(); restore(); return; } if (!menus.length) { if (e.key === "Escape") { closeWin(); $("voices-modal").classList.remove("open"); } return; } const top = menus[menus.length - 1], rows = [...top.querySelectorAll("[role=menuitem]")], idx = rows.findIndex(r => r.classList.contains("on")), cur = rows[idx]; if (e.key === "Escape") { const o = menus[0].owner; closeMenus(); if (o) o.el.focus({ preventScroll: true }); } else if (e.key === "ArrowDown" || e.key === "ArrowUp") top.hi(rows[(idx + (e.key === "ArrowDown" ? 1 : idx < 0 ? 0 : -1) + rows.length) % rows.length]); else if (e.key === "ArrowRight" && cur && cur.getAttribute("aria-haspopup")) cur.act(); else if (e.key === "ArrowLeft" && menus.length > 1) closeMenus(menus.length - 1); else if ((e.key === "Enter" || e.key === " ") && cur) cur.act(); else return; e.preventDefault(); e.stopPropagation(); }, true);
     addEventListener("pointerdown", e => { if (e.target.closest && e.target.closest(".mm, .mw")) return; const f = e.target.closest && e.target.closest(".file"); if (menus.length) closeMenus(); sel(f ? f.file : null); }, true);
-    return { add, move, open: openMenu, openText, layout() { for (const f of list) place(f); }, leave() { closeMenus(); closeWin(); sel(null); }, get any() { return list.length; }, get busy() { return !!(menus.length || win || $("voices-modal").classList.contains("open")); } };
+    return { add, move, hold, open: openMenu, openText, layout() { for (const f of list) place(f); }, leave() { closeMenus(); closeWin(); sel(null); }, get any() { return list.length; }, get busy() { return !!(menus.length || win || $("voices-modal").classList.contains("open")); } };
   })();
 
   const DOCK_EXTRA = EXTRA_CLIPS.map(k => ({ id: k, lbl: CLIPS[k].label, clip: k, still: CLIPS[k].still || 0.35, s: k === "bellyRub" || k === "pounce" ? 0.88 : 0.94, states: [k], row: "extra", w: 58, h: 39 }));
@@ -2731,15 +2689,16 @@
     const restDk = DOCK_MAIN.find(d => d.id === "rest"); if (restDk) restDk.el.querySelector(".dock-lbl").textContent = curAnimal.kind === "cat" ? "Rest" : clipLabel("sleep");
     if (curTab === "rig") syncRigControls(); if (sheetOpen) $("sh-ttl").textContent = `${clipLabel(sheetOpen)} — ${min(16, CLIPS[sheetOpen].frames)} keyframes (${curCoat.label})`;
   }
-  function refreshAppearance() { applyThemeVars(); barPainted = false; paintPetBar(); paintShopGrid(); syncSpeciesLabels(); invalidateSheets(); for (const d of ALL_DOCK) { d.shown = null; if (curTab === "pg") paintDockCell(d, d.still); } if (curTab === "pg") ctrl.setScale(getScale()); if (curTab === "rig") { rebuildStrip(); rigDirty = true; } }
+  function refreshAppearance() { applyThemeVars(); barPainted = false; paintPetBar(); syncSpeciesLabels(); invalidateSheets(); for (const d of ALL_DOCK) { d.shown = null; if (curTab === "pg") paintDockCell(d, d.still); } if (curTab === "pg") ctrl.setScale(getScale()); if (curTab === "rig") { rebuildStrip(); rigDirty = true; } }
 
   const pgTop = () => $("pg-stage").getBoundingClientRect().top, stageEl = $("pg-stage");
   const hitYarn = (x, y, type) => { const c = Yarn.center(), b = Yarn.b, d = hypot(x - c.x, y - c.y); return type === "aim" ? d < b.r + 34 : (hypot(b.vx, b.vz) > 25 && d < b.r + 120) || d < b.r + (type === "mouse" ? 14 : 20) || b.tail.some(p => hypot(x - p.x, y - p.z * SE) < 12); };
-  const startGrab = () => { if (!drag || drag.on) return; clearTimeout(drag.late); const r = Yarn.b.r, sc = getScale(); if (drag.touch) ctrl.pointerMove(drag.px, drag.py - TUNE.touchLift, performance.now()); const ok = drag.what === "yarn" ? ctrl.grab({ height: r * 1.45 / sc, dy: r * CE }) : ctrl.grab({ height: 2, dy: 0 }); if (ok) drag.on = true; else if (drag.what !== "file") drag = null; };
-  const endDrag = e => { if (!drag || e.pointerId !== drag.id) return; const d = drag, b = Yarn.b; drag = null; clearTimeout(d.late); if (d.file) { d.file.el.classList.remove("drag"); if (!d.moved && e.type === "pointerup") Files.openText(d.file); } if (d.on) { ctrl.drop(); if (d.what === "yarn") { const sp = hypot(b.vx, b.vz), k = sp < 60 ? 0 : min(1, 1100 / sp); b.vx *= k; b.vz *= k; } } else if (e.type === "pointerup" && curTab === "pg") ctrl.press("left", d.x, d.y, performance.now()); };
+  const startGrab = () => { if (!drag || drag.on) return; clearTimeout(drag.late); const r = Yarn.b.r, sc = getScale(); if (drag.touch) ctrl.pointerMove(drag.px, drag.py - TUNE.touchLift, performance.now()); const ok = drag.what === "yarn" ? ctrl.grab({ height: r * 1.45 / sc, dy: r * CE }) : drag.what === "file" ? ctrl.carry(true) : ctrl.grab({ height: 2, dy: 0 }); if (ok) drag.on = true; else if (drag.what !== "file") drag = null; };
+  const endDrag = e => { if (!drag || e.pointerId !== drag.id) return; const d = drag, b = Yarn.b; drag = null; clearTimeout(d.late); if (d.file) { d.file.el.classList.remove("drag"); if (d.moved && isFinite(e.clientX)) Files.move(d.file, e.clientX + d.dx, e.clientY + d.dy); else if (!d.moved && e.type === "pointerup") Files.openText(d.file); } if (d.on) { if (d.what === "file") ctrl.carry(false); else ctrl.drop(); if (d.what === "yarn") { const sp = hypot(b.vx, b.vz), k = sp < 60 ? 0 : min(1, 1100 / sp); b.vx *= k; b.vz *= k; } } else if (e.type === "pointerup" && curTab === "pg" && d.what !== "file") ctrl.press("left", d.x, d.y, performance.now()); };
   stageEl.addEventListener("pointerdown", e => { if (curTab !== "pg" || drag || e.button !== 0 || e.ctrlKey) return; if (demo) stopDemo(); if (e.target.closest(".mm, .mw, .vol-box, .file input")) return; const top = pgTop(), lx = e.clientX, ly = e.clientY - top, fileEl = e.target.closest(".file"); const kind = hitYarn(lx, ly, e.pointerType) ? "yarn" : fileEl ? "file" : ""; if (!kind) return; e.stopPropagation(); drag = { id: e.pointerId, what: kind, x: lx, y: ly, px: lx, py: ly, touch: e.pointerType !== "mouse", on: false, t: 0, late: setTimeout(startGrab, 200) }; if (kind === "file") { const r = fileEl.getBoundingClientRect(); drag.file = fileEl.file; drag.dx = r.left - e.clientX; drag.dy = r.top - e.clientY; } }, { capture: true });
-  stageEl.addEventListener("pointermove", e => { const top = pgTop(), lx = e.clientX, ly = e.clientY - top; isTouch = e.pointerType !== "mouse"; if (!isTouch) aim = { x: lx, y: ly }; if (demo) { if (e.pointerType === "mouse") e.stopPropagation(); return; } if (!drag || e.pointerId !== drag.id) return; if (!drag.touch && !(e.buttons & 1)) { endDrag(e); return; } drag.px = lx; drag.py = ly; if (drag.file && (drag.moved || hypot(lx - drag.x, ly - drag.y) > (drag.touch ? 9 : 4))) { drag.moved = true; drag.file.el.classList.add("drag"); Files.move(drag.file, e.clientX + drag.dx, e.clientY + drag.dy); } if (!drag.on && hypot(lx - drag.x, ly - drag.y) > (drag.touch ? 9 : 4)) startGrab(); if (drag && drag.on && drag.touch) ctrl.pointerMove(lx, ly - TUNE.touchLift, performance.now()); }, { capture: true, passive: true });
+  stageEl.addEventListener("pointermove", e => { const top = pgTop(), lx = e.clientX, ly = e.clientY - top; isTouch = e.pointerType !== "mouse"; if (!isTouch) aim = { x: lx, y: ly }; if (demo) { if (e.pointerType === "mouse") e.stopPropagation(); return; } if (!drag || e.pointerId !== drag.id) return; if (!drag.touch && !(e.buttons & 1)) { endDrag(e); return; } drag.px = lx; drag.py = ly; if (drag.file && (drag.moved || hypot(lx - drag.x, ly - drag.y) > (drag.touch ? 9 : 4))) { drag.moved = true; drag.file.el.classList.add("drag"); if (!(drag.on && drag.what === "file")) Files.move(drag.file, e.clientX + drag.dx, e.clientY + drag.dy); } if (!drag.on && hypot(lx - drag.x, ly - drag.y) > (drag.touch ? 9 : 4)) startGrab(); if (drag && drag.on && drag.touch) ctrl.pointerMove(lx, ly - TUNE.touchLift, performance.now()); }, { capture: true, passive: true });
   stageEl.addEventListener("pointerup", endDrag, { capture: true }); stageEl.addEventListener("pointercancel", endDrag, { capture: true });
+  addEventListener("pointerup", e => { if (drag && e.pointerId === drag.id) endDrag(e); }, true); addEventListener("pointercancel", e => { if (drag && e.pointerId === drag.id) endDrag(e); }, true);
   const origAttach = ctrl.attach;
   const stageProxy = { addEventListener(ev, fn, opt) { if (ev === "pointermove" || ev === "pointerdown" || ev === "pointerup") { stageEl.addEventListener(ev, e => { if (curTab !== "pg") return; if (ev === "pointerdown" && e.target.closest && e.target.closest(".mm, .mw, .vol-box, .dock-wrap, .nav, .pet-bar-wrap, .file input")) return; fn({ pointerType: e.pointerType, pointerId: e.pointerId, button: e.button, ctrlKey: e.ctrlKey, clientX: e.clientX, clientY: e.clientY - pgTop(), timeStamp: e.timeStamp, preventDefault: () => e.preventDefault() }); }, opt); return; } if (ev === "wheel") { stageEl.addEventListener(ev, e => { if (curTab === "pg") fn(e); }, opt); return; } if (ev === "contextmenu" || ev === "pointercancel" || ev === "mousedown") { stageEl.addEventListener(ev, fn, opt); return; } document.addEventListener(ev, fn, opt); }, removeEventListener() {} };
   function resizePG() { const r = stageEl.getBoundingClientRect(); if (!r.width) return; pgW = r.width; pgH = r.height; pgCtx = sizeCanvas($("pg-cv"), pgW, pgH); dirty = []; ctrl.setBounds(pgW, pgH); ctrl.setScale(getScale()); Yarn.bounds(0, pgW, 12, pgH - 12, 1.12, !Files.any); if (!Files.any) Files.add("meow.txt", "txt"); else Files.layout(); $("pg-over").hidden = true; }
@@ -2750,6 +2709,7 @@
     if (demo) { demo.t += dt; const c = Yarn.center(); if (!drag) { demo.wait += dt; demo.x = c.x; demo.y = c.y; ctrl.pointerMove(c.x, c.y, ts); if (!(lastOut && lastOut.away > 40 && demo.wait < 2.5)) { if (ctrl.grab({ height: Yarn.b.r * 1.45 / getScale(), dy: Yarn.b.r * CE })) drag = { id: -1, what: "yarn", on: true, t: 0 }; else stopDemo(); } } else { const u = clamp((demo.t - 0.35) / 2.9, 0, 1), ph = u * u * (3 - 2 * u) * TAU; ctrl.pointerMove(demo.x + demo.dir * demo.w * (1 - cos(ph)) / 2, demo.y - demo.h * (1 - cos(ph)) / 2 - demo.h * 0.35 * sin(ph), ts); if (demo.t > 3.6) stopDemo(); } }
     const out = lastOut = ctrl.update(dt, ts); Sound.frame(lastCatState);
     const yarnHeld = !!(drag && drag.on && drag.what === "yarn"), b = Yarn.b;
+    if (drag && drag.what === "file" && drag.moved && drag.on && out.carry) Files.hold(drag.file, out.carry.x, out.carry.y);
     if (yarnHeld) { drag.t += dt; const g = out.grip ? out.grip.g : 0, hx = out.hotspot.x, hy = out.hotspot.y + b.r * CE, k = max(1 - Math.exp(-dt / 0.035), min(1, drag.t / 0.3)), yaw = out.pose.root.yaw; Yarn.carry(b.x + (mix(hx, out.grip ? out.grip.x + sin(yaw) * b.r * 0.85 : 0, g) - b.x) * k, b.z + (mix(hy, out.grip ? out.grip.y + cos(yaw) * b.r * 0.85 * SE : 0, g) / SE - b.z) * k, dt); prevCatPos = null; }
     else if (!aim || isTouch || demo || !hitYarn(aim.x, aim.y, "aim")) { const sc = out.scale, yaw = out.pose.root.yaw, cpZ = out.y / SE, cx = out.x + sin(yaw) * 6 * sc, cz = cpZ + cos(yaw) * 6 * sc, vx = prevCatPos ? (out.x - prevCatPos.x) / dt : 0, vz = prevCatPos ? (cpZ - prevCatPos.z) / dt : 0; prevCatPos = { x: out.x, z: cpZ }; if (b.y <= b.r * 1.5) { const dx = b.x - cx, dz = b.z - cz, d = hypot(dx, dz) || 1, rSum = 13 * sc + b.r; if (d < rSum) { const nx = dx / d, nz = dz / d, vn = (vx - b.vx) * nx + (vz - b.vz) * nz; b.x += nx * (rSum - d); b.z += nz * (rSum - d); if (vn > 0) Yarn.push(nx * vn * 1.12, nz * vn * 1.12, vn > 500 ? 90 : 0); } } } else prevCatPos = null;
     yarnFront = (yarnHeld && !!out.grip) || (yarnFront && !!out.grip) || (yarnFront && hypot(b.x - out.x, b.z - out.y / SE) < 30 * out.scale + b.r); Yarn.step(dt, yarnHeld);
@@ -3079,7 +3039,7 @@
     triggerInstallDownload(`https://github.com/${repo}/releases/latest/download/${encodeURIComponent(asset)}`, asset);
   });
 
-  applyThemeVars(); paintPetBar(); paintShopGrid(); syncSpeciesLabels(); syncCustomizeUI();
+  applyThemeVars(); paintPetBar(); syncSpeciesLabels(); syncCustomizeUI();
   for (const d of ALL_DOCK) paintDockCell(d, d.still);
   let lastTs = 0;
   function frame(ts) {
