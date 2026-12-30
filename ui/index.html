@@ -538,6 +538,33 @@
   .sh-cell canvas { width: 100%; height: 128px; display: block; }
   .sh-cell span { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
+  /* Cat Cursor 2.0 — Pet Shop + Customize */
+  .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 7px; }
+  .shop-card { border: 1px solid var(--line); background: #fff; border-radius: 13px; padding: 6px 4px 5px; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; font: inherit; color: var(--ink); transition: border-color .12s ease, transform .12s ease, background .12s ease; }
+  .shop-card:hover { border-color: var(--line-strong); transform: translateY(-1px); }
+  .shop-card.on { border-color: var(--accent); background: #fdf8f3; }
+  .shop-card canvas { width: 44px; height: 44px; display: block; }
+  .shop-card span { font-size: 10.6px; font-weight: 600; color: var(--muted); text-align: center; line-height: 1.15; }
+  .shop-card.on span { color: var(--ink); }
+  .cz-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .cz-card { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 10px 12px; display: flex; flex-direction: column; gap: 7px; }
+  .cz-card h3 { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+  .cz-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 550; }
+  .cz-row small { display: block; font-weight: 450; color: var(--muted); font-size: 10.6px; }
+  .cz-swatches { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; justify-content: flex-end; }
+  .cz-sw { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--line-strong); cursor: pointer; padding: 0; }
+  .cz-sw.on { box-shadow: 0 0 0 2px var(--accent); }
+  .cz-sw.auto { background: repeating-linear-gradient(45deg, #f3f1ee, #f3f1ee 3px, #dcd8d2 3px, #dcd8d2 6px); font-size: 0; }
+  .cz-pick { position: relative; width: 24px; height: 24px; border-radius: 50%; overflow: hidden; border: 1px solid var(--line-strong); display: inline-grid; place-items: center; background: #fff; cursor: pointer; }
+  .cz-pick input { position: absolute; inset: -6px; width: 40px; height: 40px; border: 0; padding: 0; cursor: pointer; }
+  .cz-tog { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: #fff; border-radius: var(--pill); padding: 4px 10px; font-size: 11.5px; font-weight: 600; color: var(--ink); cursor: pointer; white-space: nowrap; }
+  .cz-tog::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: rgba(23,22,20,.22); }
+  .cz-tog.on { border-color: var(--accent); background: #fdf8f3; }
+  .cz-tog.on::before { background: var(--accent); }
+  #companion-btn.off { opacity: .55; }
+  #companion-btn.off i { background: rgba(23,22,20,.35); }
+  @media (max-width: 720px) { .cz-grid { grid-template-columns: 1fr; } }
+
   @media (max-width: 960px) {
     .nav { padding: 0 14px; height: 50px; }
     .brand span { display: none; }
@@ -601,7 +628,16 @@
       <a class="voice-btn web-pet-link" id="web-pet-btn" href="?mode=overlay" target="_blank" rel="noopener" title="Open the full-tab Web Pet — your companion follows your cursor">
         <i></i><span>Web Pet</span>
       </a>
-      <button class="voice-btn" id="voices-btn" title="10 Pure Real Animal Voices &amp; Lip-Sync">
+      <button class="voice-btn" id="companion-btn" aria-pressed="true" title="Turn the cursor companion on/off (Alt+Shift+C)">
+        <i></i><span id="companion-lbl">Pet On</span>
+      </button>
+      <button class="voice-btn" id="shop-btn" title="Pet Shop — 21 extra pets">
+        <i></i><span>Pet Shop</span>
+      </button>
+      <button class="voice-btn" id="customize-btn" title="Fur, eye ring, outline, shading, volume &amp; cursor options">
+        <i></i><span>Customize</span>
+      </button>
+      <button class="voice-btn" id="voices-btn" title="16 Pure Real Animal Voices &amp; Lip-Sync">
         <i></i><span>Voices</span>
       </button>
       <button class="icon-btn" id="snd-btn" aria-pressed="true" title="Sound on">
@@ -620,18 +656,19 @@
 
   <section id="home-view" class="view on">
     <div class="hero-copy">
-      <h1 class="hero-title">Ten pure voices,<br>zero distortion.</h1>
+      <h1 class="hero-title">Sixteen companions,<br>pure animal voices.</h1>
       <p class="hero-sub">
-        10 refined 3D SDF companions that live right on your cursor — clean, minimal, with pure real animal recordings and elastic mustelid bounding for Stoat.
+        16 refined 3D SDF companions with pure real animal recordings, soft light &amp; shading, custom fur and eye-ring colours, an on/off switch for the cursor companion and the new Pet Shop with 21 extra pets.
       </p>
       <div class="hero-card">
         <div class="hero-spec">
-          <strong>10 &times; 26</strong>
-          <span>Calico, Tuxedo, Noir, Tabby &middot; Collie, Spitz, Dog,<br>Cloud Lamb, Horned Lamb &amp; Winter Stoat</span>
+          <strong>16 &times; 26</strong>
+          <span>Calico, Tuxedo, Noir, Tabby, Ragdoll &middot; Collie, Golden Retriever, Spitz, Dog, Dachshund, Fox, Red Panda &middot; Cloud Lamb, Horned Lamb, Winter Stoat &amp; Crab &mdash; plus 21 Pet Shop extras</span>
         </div>
         <ul class="hero-list">
-          <li><i></i>Your animal is your cursor companion — clean, minimal, zero clutter</li>
-          <li><i></i>Upgraded Stoat physics: arch lope, spring bound, snow dive &amp; war dance</li>
+          <li><i></i>Cursor companion on/off button + global <strong>Alt + Shift + C</strong> shortcut</li>
+          <li><i></i>Custom fur colour, eye ring, outline weight, soft/flat shading and volume for every pet</li>
+          <li><i></i>Keep your own cursor, pointer in front or behind, stay visible over fullscreen apps, capture visibility and a 60 fps cap with auto slowdown</li>
           <li><i></i>Runs natively over your desktop on Windows &amp; macOS</li>
           <li class="web-only"><i></i><span>Also runs straight from a single HTML file — click <strong>Web Pet</strong> for a full-tab cursor companion</span></li>
         </ul>
@@ -742,7 +779,7 @@
     <div class="vm-head">
       <div>
         <h2>Pure Real Animal Voices (Zero Distortion)</h2>
-        <p><strong>Noir &amp; Tuxedo</strong> are pure full-length. <strong>Collie, Spitz &amp; Brown Dog</strong> stay crisp &amp; clean. <strong>Calico, Tabby, Lamb, Ram &amp; Stoat</strong> use gentle real recordings with transparent linear volume matching.</p>
+        <p><strong>Noir &amp; Tuxedo</strong> are pure full-length. <strong>Collie, Spitz &amp; Brown Dog</strong> stay crisp &amp; clean. <strong>Calico, Tabby, Lamb, Ram &amp; Stoat</strong> use gentle real recordings with transparent linear volume matching. Extra &amp; Pet Shop pets share the closest matching voice slot.</p>
       </div>
       <button type="button" class="vm-x" id="vm-close" aria-label="Close">&times;</button>
     </div>
@@ -787,6 +824,59 @@
           <li><strong>Winter Stoat:</strong> Real playing Ferret (#155115, CC BY 4.0 by J.Zazvurek) &rarr; <code>Guinea_Pig_Happy.ogg</code> (PD).</li>
         </ul>
       </details>
+    </div>
+  </div>
+</div>
+
+<div class="vm-back" id="shop-modal" role="dialog" aria-modal="true" aria-label="Pet Shop">
+  <div class="vm" style="width:min(720px,100%)">
+    <div class="vm-head">
+      <div>
+        <h2>Pet Shop</h2>
+        <p>21 extra companions on top of the 16 built-in pets. Pick one and it becomes your cursor companion right away.</p>
+      </div>
+      <button type="button" class="vm-x" id="shop-close" aria-label="Close">&times;</button>
+    </div>
+    <div class="vm-body"><div class="shop-grid" id="shop-grid"></div></div>
+  </div>
+</div>
+
+<div class="vm-back" id="customize-modal" role="dialog" aria-modal="true" aria-label="Customize Companion">
+  <div class="vm" style="width:min(690px,100%)">
+    <div class="vm-head">
+      <div>
+        <h2>Customize Companion</h2>
+        <p>Fur colour, eye ring, outline, shading, volume, cursor and capture options — shared between this studio, the desktop overlay and the Web Pet.</p>
+      </div>
+      <button type="button" class="vm-x" id="cz-close" aria-label="Close">&times;</button>
+    </div>
+    <div class="vm-body">
+      <div class="cz-grid">
+        <div class="cz-card">
+          <h3>Companion</h3>
+          <div class="cz-row"><span>Cursor companion<small>Same as Alt + Shift + C</small></span><button type="button" class="cz-tog" id="cz-enabled">On</button></div>
+          <div class="cz-row"><span>Volume<small id="cz-vol-lbl">70%</small></span></div>
+          <input type="range" id="cz-vol" min="0" max="100" value="70" aria-label="Volume" />
+        </div>
+        <div class="cz-card">
+          <h3>Look</h3>
+          <div class="cz-row"><span>Shading</span><div class="seg" id="cz-shading"><button type="button" data-shade="soft">Soft</button><button type="button" data-shade="flat">Flat</button></div></div>
+          <div class="cz-row"><span>Outline</span><div class="seg" id="cz-outline"><button type="button" data-outline="thin">Thin</button><button type="button" data-outline="normal">Normal</button><button type="button" data-outline="thick">Thick</button><button type="button" data-outline="none">None</button></div></div>
+          <div class="cz-row"><span>Fur colour</span><div class="cz-swatches" id="cz-fur"></div></div>
+          <div class="cz-row"><span>Eye ring</span><div class="cz-swatches" id="cz-eye"></div></div>
+        </div>
+        <div class="cz-card">
+          <h3>Cursor</h3>
+          <div class="cz-row"><span>Keep my own cursor<small>Normal pointer stays, pet follows</small></span><button type="button" class="cz-tog" id="cz-keep">On</button></div>
+          <div class="cz-row"><span>Pointer in front of pet</span><div class="seg" id="cz-pointer"><button type="button" data-front="1">Front</button><button type="button" data-front="0">Behind</button></div></div>
+        </div>
+        <div class="cz-card">
+          <h3>Display</h3>
+          <div class="cz-row"><span>Stay visible everywhere<small>Even over fullscreen apps</small></span><button type="button" class="cz-tog" id="cz-stay">On</button></div>
+          <div class="cz-row"><span>Show in screenshots &amp; recordings</span><button type="button" class="cz-tog" id="cz-capture">On</button></div>
+          <div class="cz-row"><span>Animation cap</span><div class="seg" id="cz-fps"><button type="button" data-fps="30">30</button><button type="button" data-fps="45">45</button><button type="button" data-fps="60">60</button></div></div>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -929,6 +1019,16 @@
     curAnimal = ANIMALS[curCoat.animal || "cat"] || ANIMALS.cat;
     curDim = curAnimal.dim;
   }
+  const CUSTOM = { fur: "", eyeRing: "", outline: "normal", shading: true };
+  let CUSTOM_COAT = curCoatKey;
+  function setCustomState(cfg, coatKey) {
+    if (!cfg) return;
+    if (coatKey) CUSTOM_COAT = coatKey;
+    if (typeof cfg.fur === "string") CUSTOM.fur = /^#[0-9a-fA-F]{6}$/.test(cfg.fur) ? cfg.fur : "";
+    if (typeof cfg.eyeRing === "string") CUSTOM.eyeRing = /^#[0-9a-fA-F]{6}$/.test(cfg.eyeRing) ? cfg.eyeRing : "";
+    if (cfg.outline === "thin" || cfg.outline === "normal" || cfg.outline === "thick" || cfg.outline === "none") CUSTOM.outline = cfg.outline;
+    if (typeof cfg.shading === "boolean") CUSTOM.shading = cfg.shading;
+  }
   const curTempo = () => curAnimal.tempo || 1.0;
   const curAgility = () => curAnimal.agility || 1.0;
   const curVoiceId = () => curCoat.voice || curAnimal.voice || "black";
@@ -960,8 +1060,9 @@
   };
   const scaleRGB = (c, f) => (clamp(((c >> 16) & 255) * f + 0.5, 0, 255) | 0) << 16 | (clamp(((c >> 8) & 255) * f + 0.5, 0, 255) | 0) << 8 | (clamp((c & 255) * f + 0.5, 0, 255) | 0);
   function getPalette(key, coat) {
-    let p = palCache[key];
-    if (!p) p = palCache[key] = [
+    const ck = (CUSTOM.fur && key === CUSTOM_COAT) ? key + "|" + CUSTOM.fur : key;
+    let p = palCache[ck];
+    if (!p) p = palCache[ck] = [
       hex2int(coat.fur), hex2int(coat.cream || coat.fur), hex2int(coat.tan || coat.fur), hex2int(coat.dark || coat.fur),
       hex2int(coat.nose || "#1C1412"), hex2int(coat.mouth || "#701B27"), hex2int(coat.tongue || "#EE8F95"), hex2int(coat.ear || coat.fur),
       hex2int(coat.pink || "#F0ACB2"), hex2int(coat.hoof || "#4D3932"), hex2int(coat.horn || "#D8B994"), hex2int(coat.light || coat.fur),
@@ -1297,13 +1398,16 @@
   function drawBones(ctx, rig, scale) { const f = 1 / scale, ch = (pts, col) => { ctx.strokeStyle = col; ctx.lineWidth = max(1.1, 1.4 * f); ctx.beginPath(); pts.forEach((p, i) => { const q = proj(p); i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); }); ctx.stroke(); ctx.fillStyle = "#fff"; for (const p of pts) { const q = proj(p); ctx.beginPath(); ctx.arc(q.x, q.y, max(1.15, 1.5 * f), 0, TAU); ctx.fill(); ctx.lineWidth = max(0.5, 0.7 * f); ctx.stroke(); } }; ctx.lineCap = ctx.lineJoin = "round"; ch([rig.chest, rig.legFL.hip, rig.legFL.knee, rig.legFL.paw, rig.legFL.toe], "#33b5e5"); ch([rig.pelvis, rig.legBL.hip, rig.legBL.knee, rig.legBL.paw, rig.legBL.toe], "#33b5e5"); ch([rig.chest, rig.legFR.hip, rig.legFR.knee, rig.legFR.paw, rig.legFR.toe], "#ff5d73"); ch([rig.pelvis, rig.legBR.hip, rig.legBR.knee, rig.legBR.paw, rig.legBR.toe], "#ff5d73"); ch([rig.pelvis].concat(rig.tail), "#b07cff"); if (!curAnimal.noEars) { ch([rig.head, rig.earL.base, rig.earL.tip], "#5fd38d"); ch([rig.head, rig.earR.base, rig.earR.tip], "#5fd38d"); } ch([rig.pelvis, rig.spine, rig.chest, rig.neck, rig.head], "#EAB73C"); }
   function drawCat(ctx, pose, opts) {
     const o = opts || {}, scale = o.scale || 1, prevKey = curCoatKey; if (o.coat && COATS[o.coat]) curCoatKey = o.coat; setActiveCoatVars(curCoatKey);
+    const custOn = o.coat ? o.coat === CUSTOM_COAT : curCoatKey === CUSTOM_COAT;
+    if (custOn && (CUSTOM.fur || CUSTOM.eyeRing)) { const ov = Object.create(curCoat); if (CUSTOM.fur) { ov.fur = CUSTOM.fur; if (ov.ear === curCoat.fur) ov.ear = CUSTOM.fur; } if (CUSTOM.eyeRing) ov.eye = CUSTOM.eyeRing; curCoat = ov; }
     const p = curAnimal.pose ? curAnimal.pose(pose, api) : pose; let zoom = scale; if (ctx.getTransform) { const m = ctx.getTransform(); zoom *= hypot(m.a, m.b) || 1; }
     const hi = zoom > 2.8, stride = hi ? 1 : 2, rig = solveRig(p); buildEllipsoids(rig, p, false); ctx.save(); ctx.translate(o.x || 0, o.y || 0); ctx.scale(scale, scale);
     if (o.shadow !== false) drawGroundShadow(ctx, p, hi); if (o.fx !== false) drawFX(ctx, p, rig, { layer: "back" }); if (hi) buildEllipsoids(rig, p, true);
     updateSupport(stride); const bbox = computeSDF(zoom, stride, rig, p), bodyLoops = marching(uSDF, 0, 1);
-    if (o.outline !== false) { const stLoops = marching(uSDF, curDim.outline, 6); ctx.save(); ctx.fillStyle = curCoat.sticker; if (o.stickerShadow !== false && scale >= 0.45) { const dpr = ctx.getTransform ? hypot(ctx.getTransform().a, ctx.getTransform().b) / scale : 1; ctx.shadowColor = curCoat.stickerShadow; ctx.shadowBlur = clamp(9 * zoom / dpr, 3, 18) * dpr; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = clamp(2.4 * zoom / dpr, 1, 5) * dpr; } traceLoops(ctx, stLoops); ctx.fill(); ctx.restore(); }
+    const olMode = custOn ? CUSTOM.outline : "normal";
+    if (o.outline !== false && olMode !== "none") { const olK = olMode === "thin" ? 0.5 : olMode === "thick" ? 1.9 : 1, stLoops = marching(uSDF, curDim.outline * olK, 6); ctx.save(); ctx.fillStyle = curCoat.sticker; if (o.stickerShadow !== false && scale >= 0.45) { const dpr = ctx.getTransform ? hypot(ctx.getTransform().a, ctx.getTransform().b) / scale : 1; ctx.shadowColor = curCoat.stickerShadow; ctx.shadowBlur = clamp(9 * zoom / dpr, 3, 18) * dpr; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = clamp(2.4 * zoom / dpr, 1, 5) * dpr; } traceLoops(ctx, stLoops); ctx.fill(); ctx.restore(); }
     ctx.fillStyle = curCoat.fur; traceLoops(ctx, bodyLoops); ctx.fill();
-    if (curAnimal.zShade) { ctx.save(); traceLoops(ctx, bodyLoops); ctx.clip(); shadeMultiPart(ctx, bbox, zoom, scale, rig); ctx.restore(); }
+    if (curAnimal.zShade && (!custOn || CUSTOM.shading)) { ctx.save(); traceLoops(ctx, bodyLoops); ctx.clip(); shadeMultiPart(ctx, bbox, zoom, scale, rig); ctx.restore(); }
     if (curCoat.stripe) { ctx.save(); traceLoops(ctx, bodyLoops); ctx.clip(); drawTabbyStripes(ctx, rig, p, curCoat, hi); ctx.restore(); }
     drawFace(ctx, rig, p, zoom, hi); if (o.rim !== false) drawTaperedRims(ctx, zoom, rig, scale);
     if (o.fx !== false) drawFX(ctx, p, rig, { layer: "front", view: o.view && [(o.view[0] - (o.x || 0)) / scale, (o.view[1] - (o.y || 0)) / scale, (o.view[2] - (o.x || 0)) / scale, (o.view[3] - (o.y || 0)) / scale] });
@@ -1443,6 +1547,79 @@
     },
     coats: { stoat: { label: "Winter Stoat", short: "Stoat", voice: "stoat", fur: "#FBF9F6", sticker: "#FFFFFF", rim: "#D4CDC6", rimCrisp: "#B8B0A6", rimInward: true, dark: "#1E1C1E", pink: "#F0D4D6", nose: "#7E2B39", eye: "#191518", lid: "#191518", pupil: null, fillEye: true, mouth: "#7E2B39", tongue: "#F2A0AE", spin: [[40, 38, 40], [218, 212, 206]], shadow: "56,50,52", stickerShadow: "rgba(56,50,52,0.13)", accent: "#7E2B39", accentInk: "#FFFFFF", ped: "#D8D3CE", pedSoft: "#E8E5E1", pedDot: "#C2BCB6", heart: "#DF8FA6", star: "#EAB73C", zCol: "#5C5456", purrCol: "#B3ACAA", impactCol: "#3E383A", yarn: "#5B8FA3", yarnHi: "#325F70" } }
   });
+  /* 3b. CAT CURSOR 2.0 — NEW BASE ANIMALS + PET SHOP */
+  const FOX_EARS = (side, ear, hi) => { const n = hi ? 13 : 9, pts = [], pi = clamp(ear.pitch || 0, -0.4, 1.2) * 0.34, sp = clamp(ear.splay || 0, -0.4, 0.9) * 0.32; for (let i = 0; i < n; i++) { const t = i / (n - 1), u = 1 - t; pts.push({ x: side * (14.2 + u * 3.0 + sp * 2.6 * u), y: 13.0 + u * 22.0 - pi * 3.4 * u, z: -2.6 + u * 1.2 - pi * 3.2 * u, hw: mix(8.4, 2.1, Math.pow(u, 0.9)), hh: 2.6, th: mix(5.2, 1.8, u), a: -pi * u, b: side * (-0.16 - sp * u), u }); } return pts.reverse(); };
+  makeDog("golden", { HEAD: 0.87, TEMPO: 1.06, EYE_STYLE: "minimal", WORD: "WOOF", VOICE: "dog", EARS_FN: puppyEars, NO_EAR_RIM: true, EAR_MELT: 3.8, SK: [24.8, 20.6, 20.8], TAIL_THICK: u => 5.6 + sin(u * PI) * 2.4 - Math.pow(u, 3) * 1.2, BODY: { pelvis: [14.6, 18.6], mid: [14.4, 18.8], chest: [15.8, 17.4], neck: [11.8, 13.6], front: [7.6, 6.6], back: [[9.0, 12.4], [7.5, 10.0]], paw: 5.1, foot: [4.7, 7.1, 5.3] }, UPPER: [ellObj(0, -6.2, 11.2, 12.2, 7.9, 8.8), ellObj(0, -6.4, 19.0, 9.4, 6.8, 7.3), ellObj(0, -6.6, 24.6, 7.6, 5.5, 5.3)], CHIN: { y: -9.6, z: 20.8, rx: 5.8, ry: 2.9, rz: 4.9 }, NOSE: ellObj(0, -3.4, 28.6, 3.7, 2.8, 2.6), MOUTH_CFG: { my: -7.3, mz: 28.8, wScale: 1.0, lipCol: "#3A2416" }, dim: { tailLen: 46, tailR0: 5.4, tailR1: 2.4, eyeAz: 0.44, eyeEl: 0.16, eyeR: 5.2, spinEl: 1.12, spinR: 7 }, SHADE_FN: (part, mat, sub, u, k, wx, wy, wz, fr, pal, col) => { if (part === P_SKULL && sub === SUB_SKULL) { const [, ly, lz] = hlCoord(fr, wx, wy, wz), mask = smooth(lz, 10.0, 19.0) * smooth(-ly, -0.5, 5.5); return mixRGB(pal[MAT_FUR], pal[MAT_CREAM], mask * 0.8); } if (part === P_EARL || part === P_EARR) { const [fn, lat] = earFrontTest(k, wx, wy, wz); return mixRGB(pal[MAT_FUR], pal[MAT_TAN], smooth(fn, 0.3, 0.5) * (1 - smooth(lat, 0.4, 0.6)) * 0.6); } if (part === P_BODY) { const dx = wx - fr.bCtr.x, dy = wy - fr.bCtr.y, dz = wz - fr.bCtr.z, sy = dx * fr.bk.x + dy * fr.bk.y + dz * fr.bk.z, sz = dx * fr.bDir.x + dy * fr.bDir.y + dz * fr.bDir.z; return mixRGB(pal[MAT_FUR], pal[MAT_CREAM], smooth(sy, 0.5, 6.5) * (1 - smooth(sz, 4, 12)) * 0.55); } if (part === P_TAIL) return mixRGB(pal[MAT_FUR], pal[MAT_CREAM], smooth(tailU(fr, wx, wy, wz, u), 0.5, 0.8) * 0.5); return col; }, meta: { scale: 1.0, coats: { golden: Object.assign({}, DOG_BASE, { label: "Golden Retriever", short: "Golden", voice: "dog", fur: "#E2A857", cream: "#F7DDB0", tan: "#C88632", ear: "#D1953F", sticker: "#FFFDF8", rim: "#A97531", rimCrisp: "#8A5C20", rimInward: true, eye: "#3A2313", lid: "#3A2313", pupil: null, fillEye: true, spin: [[255, 240, 210], [170, 112, 44]], shadow: "78,54,28", stickerShadow: "rgba(78,54,28,0.12)", accent: "#E2A857", accentInk: "#FFFFFF", ped: "#E8D2AE", pedSoft: "#EAE3D7", pedDot: "#C8BCAA", yarn: "#7FAE86", yarnHi: "#4E7C56" }) } } });
+  makeDog("fox", { HEAD: 0.84, TEMPO: 1.12, EYE_STYLE: "classic", WORD: "YIP", VOICE: "spitz", EARS_FN: FOX_EARS, NO_EAR_RIM: true, EAR_MELT: 3.4, SK: [23.6, 19.8, 20.6], TAIL_THICK: u => 6.2 + sin(u * PI) * 3.2 - Math.pow(u, 4) * 1.6, BODY: { pelvis: [13.6, 17.8], mid: [13.2, 18.0], chest: [15.0, 17.0], neck: [11.2, 13.0], front: [7.2, 6.2], back: [[8.6, 11.8], [7.2, 9.4]], paw: 4.8, foot: [4.4, 6.8, 5.0] }, EAR: { x: 15.2, y: 13.2, z: -2.2, len: 24, flare: 0.1, thick: [2.6, 3.4, 3.8, 3.4, 2.4], wide: [6.4, 8.0, 8.2, 7.0, 4.0] }, UPPER: [ellObj(0, -5.8, 10.6, 11.8, 7.6, 8.4), ellObj(0, -6.0, 17.8, 9.0, 6.4, 6.8), ellObj(0, -6.2, 22.8, 7.0, 5.0, 4.8)], CHIN: { y: -9.0, z: 19.6, rx: 5.2, ry: 2.6, rz: 4.4 }, NOSE: ellObj(0, -3.2, 26.4, 3.2, 2.4, 2.4), MOUTH_CFG: { my: -6.8, mz: 26.6, wScale: 0.94, lipCol: "#2A140C" }, dim: { tailLen: 48, tailR0: 6.0, tailR1: 3.6, eyeAz: 0.46, eyeEl: 0.18, eyeR: 5.0, spinEl: 1.12, spinR: 7 }, SHADE_FN: (part, mat, sub, u, k, wx, wy, wz, fr, pal, col) => { if (part === P_SKULL && sub === SUB_SKULL) { const [lx, ly, lz] = hlCoord(fr, wx, wy, wz), mask = smooth(lz, 6.0, 14.0) * smooth(-ly, -1.0, 4.5) * (1 - smooth(abs(lx), 8.0, 15.0)); return mixRGB(pal[MAT_FUR], pal[MAT_CREAM], mask); } if (part === P_EARL || part === P_EARR) return mixRGB(pal[MAT_EAR], pal[MAT_CREAM], smooth(earU(fr, part, wx, wy, wz), 0.04, 0.2) * 0.3); if (part === P_BODY) { const dx = wx - fr.bCtr.x, dy = wy - fr.bCtr.y, dz = wz - fr.bCtr.z, sy = dx * fr.bk.x + dy * fr.bk.y + dz * fr.bk.z, sz = dx * fr.bDir.x + dy * fr.bDir.y + dz * fr.bDir.z; return mixRGB(pal[MAT_FUR], pal[MAT_CREAM], smooth(sy, 1.5, 7.0) * (1 - smooth(sz, 4, 12)) * 0.75); } if (part >= 1 && part <= 4) return mixRGB(pal[MAT_FUR], pal[MAT_DARK], smooth(legU(fr, part, wx, wy, wz), 0.5, 0.66)); if (part === P_TAIL) return mixRGB(pal[MAT_FUR], pal[MAT_CREAM], smooth(tailU(fr, wx, wy, wz, u), 0.78, 0.88)); return col; }, meta: { scale: 0.98, coats: { fox: Object.assign({}, DOG_BASE, { label: "Red Fox", short: "Fox", voice: "spitz", fur: "#E06A2B", cream: "#FFF4E6", tan: "#2E1B12", dark: "#2E1B12", ear: "#2E1B12", sticker: "#FFFDF8", rim: "#963F16", rimCrisp: "#74300F", rimInward: true, eye: "#F2A93B", lid: "#2B1509", pupil: "#1A0E08", fillEye: false, spin: [[255, 238, 214], [170, 76, 34]], shadow: "76,42,22", stickerShadow: "rgba(76,42,22,0.12)", accent: "#E06A2B", accentInk: "#FFFFFF", ped: "#EAD2BA", pedSoft: "#EAE2D8", pedDot: "#C8B6A4", yarn: "#5C95A8", yarnHi: "#34677A" }) } } });
+  makeDog("dachshund", { HEAD: 0.86, TEMPO: 1.08, LOW: 3.4, EYE_STYLE: "minimal", WORD: "WOOF", VOICE: "dog", EARS_FN: puppyEars, NO_EAR_RIM: true, EAR_MELT: 3.6, SK: [23.8, 19.8, 20.4], TAIL_THICK: u => 4.4 + sin(u * PI) * 1.2, BODY: { pelvis: [14.0, 17.6], mid: [13.8, 17.8], chest: [15.8, 17.2], neck: [11.8, 13.4], front: [7.0, 6.0], back: [[8.4, 11.6], [7.0, 9.2]], paw: 4.7, foot: [4.4, 6.7, 5.0] }, UPPER: [ellObj(0, -6.0, 10.8, 11.8, 7.6, 8.4), ellObj(0, -6.2, 18.2, 9.0, 6.4, 6.8), ellObj(0, -6.4, 23.4, 7.2, 5.2, 5.0)], CHIN: { y: -9.2, z: 20.4, rx: 5.4, ry: 2.7, rz: 4.6 }, NOSE: ellObj(0, -3.3, 27.0, 3.4, 2.6, 2.5), MOUTH_CFG: { my: -7.0, mz: 27.2, wScale: 0.96, lipCol: "#2B1509" }, dim: { tailLen: 34, tailR0: 4.6, tailR1: 2.6, eyeAz: 0.44, eyeEl: 0.18, eyeR: 5.2, spinEl: 1.12, spinR: 7 }, SHADE_FN: (part, mat, sub, u, k, wx, wy, wz, fr, pal, col) => { if (part === P_SKULL && sub === SUB_SKULL) { const [lx, ly, lz] = hlCoord(fr, wx, wy, wz), mask = smooth(lz, 8.0, 17.0) * smooth(-ly, -0.6, 5.0) * (1 - smooth(abs(lx), 3.0, 7.0)); return mixRGB(pal[MAT_FUR], pal[MAT_TAN], mask * 0.85); } if (part === P_BODY) { const dot = bodyBellyDot(fr, wx, wy, wz, 0.2); return mixRGB(pal[MAT_FUR], pal[MAT_TAN], smooth(dot, 0.15, 0.6) * 0.5); } return col; }, meta: { scale: 0.96, coats: { dachshund: Object.assign({}, DOG_BASE, { label: "Dachshund", short: "Dachshund", voice: "dog", fur: "#8A4F2A", tan: "#D9945A", ear: "#6E3B1C", sticker: "#FFFBF5", rim: "#5E3418", rimCrisp: "#47250F", rimInward: true, eye: "#FFE9C6", lid: "#2B1509", pupil: "#1D0D04", fillEye: false, spin: [[250, 226, 190], [110, 62, 32]], shadow: "56,34,20", stickerShadow: "rgba(56,34,20,0.12)", accent: "#8A4F2A", accentInk: "#FFFFFF", ped: "#DEC8B2", pedSoft: "#E8E0D6", pedDot: "#C8B8A6", yarn: "#7FAE86", yarnHi: "#4E7C56" }) } } });
+
+  addAnimal("redpanda", {
+    kind: "redpanda", eyeStyle: "bead", head: 0.80, headPull: 0.92, scale: 0.94, tempo: 1.12, agility: 1.18,
+    earMelt: 2.6, tailMelt: 3.0, earLoose: true, zShade: true, word: "MEW", voice: "calico", mouth: true, fangs: false,
+    tailThick: u => 4.6 + sin(u * PI) * 1.3 + (u > 0.6 ? sin((u - 0.6) / 0.4 * PI) * 1.15 : 0),
+    dim: { skull: [21.0, 17.4, 22.0], thigh: 9.6, shin: 9.0, upper: 9.0, fore: 8.6, tailN: 14, tailLen: 50, tailR0: 4.4, tailR1: 3.9, eyeAz: 0.40, eyeEl: 0.14, eyeR: 4.4, eyeW: 1.4, spinEl: 0.96, spinR: 6.0 },
+    body: { pelvis: [11.8, 14.4], mid: [11.4, 14.0], chest: [11.6, 13.6], neck: [10.8, 12.0], front: [5.6, 4.9], back: [[7.0, 9.4], [5.6, 7.4]], paw: 4.0, foot: [3.8, 5.6, 4.2] },
+    skull: () => [[ellObj(0, -4.0, 15.0, 8.6, 5.6, 8.0, MAT_FUR, SUB_SKULL)]],
+    ears: (side, ear) => { const a = -clamp(ear.pitch || 0, -0.4, 1.2) * 0.55, b = -0.30 - clamp(ear.splay || 0, -0.4, 0.8) * 0.38; return [{ x: side * 14.4, y: 14.6, z: -2.0, hw: 6.6, hh: 6.6, th: 3.6, a, b: side * b }, { x: side * 12.4, y: 11.0, z: -2.0, hw: 5.8, hh: 5.8, th: 3.4, a, b: side * b }]; },
+    shade: (part, mat, sub, u, k, wx, wy, wz, fr, pal, col) => {
+      if (part === P_TAIL) { const tu = tailU(fr, wx, wy, wz, u); return Math.sin(tu * PI * 6) > 0.15 ? pal[MAT_DARK] : pal[MAT_FUR]; }
+      if (part === P_EARL || part === P_EARR) { const [fn, lat, up] = unifiedEarBowl(fr, part, wx, wy, wz); const edge = smooth(hypot(lat, up), 0.52, 0.78); return mixRGB(pal[MAT_FUR], pal[MAT_CREAM], 1 - edge); }
+      if (part === P_SKULL && sub === SUB_SKULL) { const [lx, ly, lz] = hlCoord(fr, wx, wy, wz); const mask = smooth(lz, -2.0, 7.0) * (1 - smooth(abs(lx), 5.0, 10.5)) * smooth(-ly, -6.5, 1.0); return mixRGB(pal[MAT_FUR], pal[MAT_CREAM], mask); }
+      if (part >= 1 && part <= 4) return smooth(legU(fr, part, wx, wy, wz), 0.35, 0.55) > 0.5 ? pal[MAT_DARK] : col;
+      return col;
+    },
+    face: (ctx, rig, pose, _, { coat, minW }) => {
+      const dec = makeDecal(rig, 0, -0.16, 0.5), c = dec(0, 0), vis = smooth(c.f, 0.06, 0.22);
+      if (vis > 0 && c.ok) { ctx.save(); ctx.globalAlpha *= vis; ctx.fillStyle = coat.nose; ctx.beginPath(); ctx.ellipse(c.u, c.v, 1.9 * clamp(c.f * 1.1, 0.45, 1), 1.3, 0, 0, TAU); ctx.fill(); ctx.restore(); }
+      drawWhiskers3D(ctx, rig, "rgba(72,52,44,0.26)", minW, 6.6, -4.0, 17.0, [[0.8, 2.2, 15.5], [-0.8, -1.2, 16.2]]);
+    },
+    coats: { redpanda: { label: "Red Panda", short: "Red Panda", group: "animal", voice: "calico", fur: "#C85A2A", cream: "#FFF3E2", dark: "#2A1A14", sticker: "#FFFDF8", rim: "#8E3A18", rimCrisp: "#6E2A0E", rimInward: true, pink: "#F0C2C2", nose: "#22150F", eye: "#191518", lid: "#191518", pupil: null, fillEye: true, mouth: "#5A2228", tongue: "#F29CAC", spin: [[255, 236, 214], [150, 72, 34]], shadow: "66,38,22", stickerShadow: "rgba(66,38,22,0.12)", accent: "#C85A2A", accentInk: "#FFFFFF", ped: "#E6D2BE", pedSoft: "#EAE2D8", pedDot: "#C6B4A2", heart: "#E8929E", star: "#EAB73C", zCol: "#4A2C1E", purrCol: "#A8846E", impactCol: "#4A2A1A", yarn: "#5B9A8E", yarnHi: "#326A60" } }
+  });
+
+  addAnimal("crab", {
+    kind: "crab", eyeStyle: "bead", head: 0.70, headPull: 0.92, scale: 0.92, tempo: 1.04, agility: 0.9, zShade: true, noEars: true, noEarRim: true, word: "RAW", voice: "spitz", mouth: true, fangs: false, blurR: 1.5,
+    dim: { skull: [19.0, 13.0, 16.0], thigh: 7.6, shin: 7.2, upper: 7.2, fore: 7.0, tailN: 6, tailLen: 12, tailR0: 3.2, tailR1: 2.2, eyeAz: 0.5, eyeEl: 0.34, eyeR: 4.2, eyeW: 1.6, spinEl: 0.9, spinR: 6 },
+    body: { pelvis: [17.5, 13.0], mid: [18.5, 13.5], chest: [16.0, 12.5], neck: [9.5, 9.8], front: [5.0, 4.2], back: [[7.2, 8.4], [6.0, 6.6]], paw: 4.2, foot: [4.6, 6.0, 4.4] },
+    skull: () => [[ellObj(0, 1.5, 2.5, 15.5, 6.0, 9.5, MAT_FUR, SUB_SKULL)]],
+    extras: (rig, pose, hi) => { const groups = []; for (const sd of [1, -1]) { groups.push([{ x: sd * 17.0, y: -1.0, z: 15.0, r: 6.4, m: MAT_FUR }, { x: sd * 23.0, y: 3.0, z: 20.0, r: 5.4, m: MAT_FUR }, { x: sd * 19.5, y: 1.5, z: 24.5, r: 3.0, m: MAT_CREAM }]); } return groups; },
+    shade: (part, mat, sub, u, k, wx, wy, wz, fr, pal, col) => {
+      if (part === P_BODY) return mixRGB(pal[MAT_FUR], pal[MAT_CREAM], smooth(bodyBellyDot(fr, wx, wy, wz, 0.15), 0.25, 0.75) * 0.45);
+      if (part >= 1 && part <= 4) return mixRGB(pal[MAT_FUR], pal[MAT_DARK], smooth(legU(fr, part, wx, wy, wz), 0.6, 0.8));
+      return col;
+    },
+    face: (ctx, rig, pose, _, { coat, minW }) => { const dec = makeDecal(rig, 0, -0.2, 0.5), c = dec(0, 0), vis = smooth(c.f, 0.06, 0.22); if (vis > 0 && c.ok) { ctx.save(); ctx.globalAlpha *= vis; ctx.strokeStyle = coat.lid; ctx.lineWidth = max(0.8, minW); ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(c.u - 3.4 * c.f, c.v); ctx.quadraticCurveTo(c.u, c.v + 1.6, c.u + 3.4 * c.f, c.v); ctx.stroke(); ctx.restore(); } },
+    coats: { crab: { label: "Crab", short: "Crab", group: "animal", voice: "spitz", fur: "#E5542F", cream: "#FFD7B8", dark: "#8E2A16", sticker: "#FFF8F2", rim: "#A8321A", rimCrisp: "#82220E", rimInward: true, pink: "#FFB9A6", nose: "#3A1610", eye: "#191518", lid: "#191518", pupil: null, fillEye: true, mouth: "#7A1E22", tongue: "#F59AA0", spin: [[255, 190, 150], [160, 52, 26]], shadow: "84,40,26", stickerShadow: "rgba(84,40,26,0.14)", accent: "#E5542F", accentInk: "#FFFFFF", ped: "#F0CDB8", pedSoft: "#EFE3DA", pedDot: "#D1B8A6", heart: "#F08A72", star: "#EAB73C", zCol: "#5A2E20", purrCol: "#C09080", impactCol: "#5A2A1C", yarn: "#4E9AA6", yarnHi: "#2A6A76" } }
+  });
+
+  function mkShopCoat(o) {
+    return Object.assign({ group: "shop", stripe: null, pupil: null, fillEye: true, cream: o.fur, tan: o.fur, dark: o.fur, ear: o.fur, light: o.cream || o.fur, eye: "#2B1B14", lid: "#2B1B14", mouth: "#7A2A35", tongue: "#F29CAC", sticker: "#FFFFFF", rim: o.fur, rimCrisp: o.fur, rimInward: true, spin: [[250, 246, 240], [90, 72, 60]], shadow: "60,48,40", stickerShadow: "rgba(60,48,40,0.12)", accent: o.fur, accentInk: "#FFFFFF", ped: "#E4D8CC", pedSoft: "#EAE4DC", pedDot: "#C6BAB0", heart: "#E8929E", star: "#EAB73C", zCol: "#5A4A40", purrCol: "#B0A090", impactCol: "#4A3A30", yarn: "#E29A7A", yarnHi: "#B06648" }, o);
+  }
+  COATS.ragdoll = mkShopCoat({ label: "Ragdoll", short: "Ragdoll", group: "cat", animal: "cat", voice: "calico", fur: "#F6EFE6", cream: "#FFFDF9", dark: "#6B4A38", tan: "#8A6852", eye: "#5B9BE6", lid: "#5B9BE6", pupil: "#14181F", fillEye: false, sticker: "#FFFFFF", rim: "#CDBBA8", rimCrisp: "#AD9A86", spin: [[255, 252, 246], [120, 92, 72]], shadow: "70,56,46", accent: "#6B4A38" });
+  const SHOP_PETS = {
+    tiger: { animal: "cat", voice: "black", label: "Tiger", short: "Tiger", fur: "#F08A2E", stripe: "#2A1A10", eye: "#FFF3D6", lid: "#4A1F06", pupil: "#1D0D04", fillEye: false, dark: "#2A1A10", cream: "#FFF3E0", rim: "#B85E1C", rimCrisp: "#964714", spin: [[255, 240, 214], [190, 92, 20]], shadow: "66,38,14", accent: "#F08A2E" },
+    lion: { animal: "spitz", voice: "dog", label: "Lion", short: "Lion", fur: "#D9A24E", cream: "#F8E3B8", tan: "#8E5A22", dark: "#8E5A22", eye: "#3A2313", lid: "#3A2313", pupil: null, sticker: "#FFFDF8", rim: "#93601F", rimCrisp: "#744813", spin: [[255, 238, 205], [150, 96, 36]], shadow: "76,52,22", accent: "#D9A24E" },
+    wolf: { animal: "dog", voice: "dog", label: "Wolf", short: "Wolf", fur: "#7E8794", cream: "#E9EDF2", tan: "#D4DAE1", dark: "#2D333C", ear: "#3B424D", eye: "#FFE9A8", lid: "#1E232B", pupil: "#14181E", fillEye: false, sticker: "#F9FBFD", rim: "#4A525E", rimCrisp: "#363D47", spin: [[240, 244, 250], [70, 78, 90]], shadow: "40,46,56", eye2: "#FFE9A8", accent: "#7E8794" },
+    panda: { animal: "tuxedo", voice: "tuxedo", label: "Panda", short: "Panda", fur: "#1C1D22", light: "#FAF8F4", eye: "#2B211D", lid: "#2B211D", pupil: null, fillEye: true, sticker: "#FFFFFF", rim: "#3F4148", rimCrisp: "#565860", spin: [[250, 248, 244], [70, 72, 80]], shadow: "30,32,38", accent: "#4E8E64" },
+    penguin: { animal: "tuxedo", voice: "stoat", label: "Penguin", short: "Penguin", fur: "#1A1D25", light: "#FCFCFA", eye: "#2B211D", lid: "#2B211D", pupil: null, fillEye: true, sticker: "#FFFFFF", rim: "#3A3F4C", rimCrisp: "#4E5464", mouth: "#D98A2E", tongue: "#F2A64A", spin: [[248, 250, 252], [50, 56, 70]], shadow: "24,28,38", accent: "#3D7EA6" },
+    capybara: { animal: "stoat", voice: "stoat", label: "Capybara", short: "Capybara", fur: "#A67B4E", cream: "#E5C9A4", dark: "#6E4E2E", pink: "#D9B7A6", nose: "#3A2A1C", eye: "#191518", lid: "#191518", sticker: "#FFFBF4", rim: "#5F4226", rimCrisp: "#48301A", spin: [[230, 200, 164], [110, 78, 48]], shadow: "56,42,28", accent: "#A67B4E" },
+    axolotl: { animal: "stoat", voice: "lamb", label: "Axolotl", short: "Axolotl", fur: "#F8B7C6", cream: "#FFE3EC", dark: "#E58AA2", pink: "#FF8FAE", nose: "#B05A74", eye: "#191518", lid: "#191518", sticker: "#FFFFFF", rim: "#D97C96", rimCrisp: "#B85E78", spin: [[255, 226, 236], [228, 132, 158]], shadow: "88,56,66", accent: "#E8709A" },
+    sphynx: { animal: "cat", voice: "calico", label: "Sphynx", short: "Sphynx", fur: "#E8B49C", cream: "#F6D4C2", dark: "#C98E76", tan: "#D9A088", eye: "#7CD4E8", lid: "#5A3A2C", pupil: "#1A1210", fillEye: false, sticker: "#FFF8F4", rim: "#A87058", rimCrisp: "#8A5640", spin: [[255, 226, 212], [160, 104, 84]], shadow: "72,48,40", accent: "#C98E76" },
+    bordercollie: { animal: "collie", voice: "collie", label: "Border Collie", short: "Border Collie", fur: "#1D1F25", dark: "#15161A", ear: "#15161A", cream: "#FAF8F2", eye: "#2A1F1B", lid: "#2A1F1B", pupil: null, fillEye: true, sticker: "#FFFFFF", rim: "#3C3F48", rimCrisp: "#2A2C33", spin: [[250, 246, 238], [48, 50, 60]], shadow: "36,36,42", accent: "#D89A34" },
+    husky: { animal: "spitz", voice: "spitz", label: "Husky", short: "Husky", fur: "#6E7683", cream: "#F7F8FA", tan: "#4A5260", dark: "#4A5260", ear: "#4A5260", eye: "#7FD6F2", lid: "#2B3038", pupil: "#14181E", fillEye: false, sticker: "#FFFFFF", rim: "#3F4652", rimCrisp: "#2E343E", spin: [[244, 248, 252], [92, 102, 118]], shadow: "42,48,58", accent: "#5F8FB0" },
+    shiba: { animal: "spitz", voice: "spitz", label: "Shiba Inu", short: "Shiba", fur: "#E39A4A", cream: "#FFF5E6", tan: "#F7E2C4", dark: "#B87A32", ear: "#D18A3C", eye: "#3A2313", lid: "#3A2313", pupil: null, fillEye: true, sticker: "#FFFDF8", rim: "#A66928", rimCrisp: "#84501A", spin: [[255, 240, 214], [180, 116, 50]], shadow: "76,52,24", accent: "#E39A4A" },
+    bunny: { animal: "lamb", voice: "lamb", label: "Bunny", short: "Bunny", fur: "#F5EFE8", cream: "#FFFFFF", face: "#F7D9D6", pink: "#F2B8C0", hoof: "#D9B7AE", nose: "#D98A96", eye: "#3A2313", lid: "#3A2313", pupil: null, fillEye: true, sticker: "#FFFFFF", rim: "#D4C4B6", rimCrisp: "#B6A492", spin: [[255, 250, 244], [214, 186, 176]], shadow: "78,66,60", accent: "#E8A2AE" },
+    hamster: { animal: "stoat", voice: "stoat", label: "Hamster", short: "Hamster", fur: "#E8B665", cream: "#FFF7E8", dark: "#B8833A", pink: "#F5C9B8", nose: "#8A4A3A", eye: "#191518", lid: "#191518", sticker: "#FFFBF2", rim: "#B07E38", rimCrisp: "#8E6226", spin: [[255, 242, 214], [180, 130, 62]], shadow: "76,56,30", accent: "#E8B665" },
+    guineapig: { animal: "stoat", voice: "stoat", label: "Guinea Pig", short: "Guinea Pig", fur: "#8B5E3C", cream: "#F3E4D0", dark: "#5A3A22", pink: "#E8C8B8", nose: "#3A2418", eye: "#191518", lid: "#191518", sticker: "#FFFBF6", rim: "#5A3A22", rimCrisp: "#422814", spin: [[232, 206, 178], [92, 62, 40]], shadow: "58,44,32", accent: "#8B5E3C" },
+    raccoon: { animal: "stoat", voice: "stoat", label: "Raccoon", short: "Raccoon", fur: "#8E9199", cream: "#F2F2F0", dark: "#2A2C33", pink: "#E8D4D0", nose: "#1E2026", eye: "#191518", lid: "#191518", sticker: "#FCFCFA", rim: "#5A5E68", rimCrisp: "#444852", spin: [[240, 242, 246], [80, 84, 94]], shadow: "44,46,54", accent: "#6E727C" },
+    koala: { animal: "stoat", voice: "stoat", label: "Koala", short: "Koala", fur: "#9AA0A8", cream: "#F5F5F3", dark: "#6A7078", pink: "#D9C8C4", nose: "#2A2C32", eye: "#191518", lid: "#191518", sticker: "#FCFCFA", rim: "#646A74", rimCrisp: "#4C525C", spin: [[242, 244, 246], [104, 110, 120]], shadow: "52,56,64", accent: "#7E8A96" },
+    sloth: { animal: "stoat", voice: "lamb", label: "Sloth", short: "Sloth", fur: "#A88A62", cream: "#EBDCC2", dark: "#5E4830", pink: "#E0C8B4", nose: "#3A2C1E", eye: "#191518", lid: "#191518", sticker: "#FFFBF4", rim: "#6A5338", rimCrisp: "#51402A", spin: [[236, 220, 196], [112, 90, 64]], shadow: "62,50,36", accent: "#A88A62" },
+    otter: { animal: "stoat", voice: "stoat", label: "Otter", short: "Otter", fur: "#7A5236", cream: "#F1E2CC", dark: "#4A2E1C", pink: "#E0C0B0", nose: "#2A1A10", eye: "#191518", lid: "#191518", sticker: "#FFFBF6", rim: "#4E321E", rimCrisp: "#382212", spin: [[224, 196, 166], [80, 54, 36]], shadow: "52,38,28", accent: "#4E8A9A" },
+    ferret: { animal: "stoat", voice: "stoat", label: "Ferret", short: "Ferret", fur: "#F3E3C8", cream: "#FFF8EE", dark: "#8A6A4A", pink: "#F2C6C0", nose: "#B07A80", eye: "#191518", lid: "#191518", sticker: "#FFFDF8", rim: "#B8A07E", rimCrisp: "#96805E", spin: [[255, 248, 236], [180, 148, 112]], shadow: "74,62,48", accent: "#8A6A4A" },
+    chihuahua: { animal: "dog", voice: "spitz", label: "Chihuahua", short: "Chihuahua", fur: "#C99762", cream: "#F5E3C8", tan: "#A87848", dark: "#8A5E34", ear: "#B28252", eye: "#3A2313", lid: "#3A2313", pupil: "#1D0D04", fillEye: false, sticker: "#FFFCF6", rim: "#8A5E34", rimCrisp: "#6C4622", spin: [[250, 232, 204], [140, 98, 58]], shadow: "64,46,28", accent: "#C99762" },
+    bear: { animal: "collie", voice: "dog", label: "Bear", short: "Bear", fur: "#7B4A2A", dark: "#5A331C", ear: "#5A331C", cream: "#C99A6A", tan: "#A87448", eye: "#2A1A10", lid: "#2A1A10", pupil: null, fillEye: true, sticker: "#FFFBF5", rim: "#4A2A16", rimCrisp: "#361E0E", spin: [[230, 196, 160], [92, 56, 32]], shadow: "54,36,24", accent: "#7B4A2A" }
+  };
+  for (const k in SHOP_PETS) { const d = Object.assign({}, SHOP_PETS[k]); d.animal = d.animal || "cat"; COATS[k] = mkShopCoat(d); }
+
   setActiveCoatVars(curCoatKey);
 
   /* 4. ANIMATIONS (Hoisted stoatDiveSeq!) */
@@ -1728,15 +1905,18 @@
   })();
 
   const Sound = (() => {
-    const KEY = "cat-studio-sound", TONE_KEY = "pet-studio-voice-tone";
-    let on = true, toneMode = "natural", ctx = null, master = null, syncBus = null, analyser = null, pinkBuf = null;
+    const KEY = "cat-studio-sound", TONE_KEY = "pet-studio-voice-tone", VOL_KEY = "cat-studio-vol";
+    let on = true, toneMode = "natural", volume = 70, ctx = null, master = null, syncBus = null, analyser = null, pinkBuf = null;
     let purrEl = null, sleepNode = null, rollNode = null, sleepStart = -1e9, curHtmlEl = null, curHtmlStop = 0;
     const customBufs = new Map(), predecoded = new Map(), wikiUrlMap = new Map(), warmEls = new Map(), failedFetch = new Set(), inFlight = new Map();
     const tdData = new Uint8Array(256);
     let activeWeb = 0, htmlPlaying = false, htmlStartT = 0, htmlPeak = 0, mouthLevel = 0, wikiResolved = false, pendingDecode = 0;
     try { on = localStorage.getItem(KEY) !== "off"; } catch (_) {}
     try { const tn = localStorage.getItem(TONE_KEY); if (tn === "natural" || tn === "soft") toneMode = tn; } catch (_) {}
-    function updateMasterGain() { if (ctx && master) master.gain.setTargetAtTime(toneMode === "soft" ? 0.62 : 0.96, ctx.currentTime, 0.03); }
+    try { const sv = localStorage.getItem(VOL_KEY); if (sv != null && +sv >= 0 && +sv <= 100) volume = +sv; } catch (_) {}
+    const volFactor = () => clamp(volume / 100, 0, 1);
+    const masterLevel = () => (toneMode === "soft" ? 0.62 : 0.96) * volFactor();
+    function updateMasterGain() { if (ctx && master) master.gain.setTargetAtTime(masterLevel(), ctx.currentTime, 0.03); }
     function processAudioBuffer(audioBuf, opts = {}) {
       const nCh = audioBuf.numberOfChannels, sr = audioBuf.sampleRate, n = audioBuf.length; if (n < 128) return { buf: audioBuf, dur: n / sr, gainDb: 0 };
       const mono = new Float32Array(n); let absPeakAll = 0;
@@ -1793,7 +1973,7 @@
     const hydrateCustom = async () => { if (!ctx) return; await VoiceStore.loadAll(); customBufs.clear(); for (const [id, rec] of VoiceStore.mem.entries()) { try { const dec = await ctx.decodeAudioData(rec.buf.slice(0)), slot = VOICE_SLOTS.find(s => s.id === id); customBufs.set(id, slot && slot.isLoop ? { buf: dec, dur: dec.duration, gainDb: 0 } : processAudioBuffer(dec, slot && slot.trim)); } catch (_) {} } if (!IS_OVERLAY && typeof renderVoiceList === "function" && $("voices-modal").classList.contains("open")) renderVoiceList(); };
     const ensure = () => {
       if (!on || (document.hidden && !IS_OVERLAY)) return false;
-      if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false; ctx = new AC(); syncBus = ctx.createGain(); syncBus.gain.value = 1.0; analyser = ctx.createAnalyser(); analyser.fftSize = 256; syncBus.connect(analyser); master = ctx.createGain(); master.gain.value = toneMode === "soft" ? 0.62 : 0.96; master.connect(ctx.destination); pinkBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const nd = pinkBuf.getChannelData(0); let b0 = 0, b1 = 0, b2 = 0; for (let i = 0; i < nd.length; i++) { const w = Math.random() * 2 - 1; b0 = 0.997 * b0 + w * 0.029; b1 = 0.985 * b1 + w * 0.032; b2 = 0.95 * b2 + w * 0.048; nd[i] = (b0 + b1 + b2) * 1.4; } hydrateCustom(); resolveWikiMP3s(); prewarmAll(); }
+      if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false; ctx = new AC(); syncBus = ctx.createGain(); syncBus.gain.value = 1.0; analyser = ctx.createAnalyser(); analyser.fftSize = 256; syncBus.connect(analyser); master = ctx.createGain(); master.gain.value = masterLevel(); master.connect(ctx.destination); pinkBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const nd = pinkBuf.getChannelData(0); let b0 = 0, b1 = 0, b2 = 0; for (let i = 0; i < nd.length; i++) { const w = Math.random() * 2 - 1; b0 = 0.997 * b0 + w * 0.029; b1 = 0.985 * b1 + w * 0.032; b2 = 0.95 * b2 + w * 0.048; nd[i] = (b0 + b1 + b2) * 1.4; } hydrateCustom(); resolveWikiMP3s(); prewarmAll(); }
       if (ctx.state !== "running") ctx.resume().catch(() => {}); return ctx.state === "running";
     };
     function playBufferNode(buf, loud, baseRate) { const src = ctx.createBufferSource(); src.buffer = buf; src.playbackRate.value = baseRate || 1; const g = ctx.createGain(); g.gain.value = loud > 0.45 ? 1.0 : 0.58; src.connect(g); g.connect(syncBus); g.connect(master); activeWeb++; src.onended = () => { activeWeb = max(0, activeWeb - 1); try { g.disconnect(); } catch (_) {} }; src.start(ctx.currentTime); }
@@ -1810,7 +1990,7 @@
     function tryPlayUrls(slotId, urls, idx, loud, rateVal, maxDur, fbVol) {
       if (!on || (document.hidden && !IS_OVERLAY)) return; if (idx >= urls.length) { playCozyPip(slotId, loud); return; }
       const soft = toneMode === "soft"; stopPrevHtml();
-      try { const u = urls[idx], w = warmEls.get(slotId), a = (idx === 0 && w && w._src === u) ? w : new Audio(u); a.currentTime = 0; a.volume = clamp((fbVol || 0.60) * (soft ? 0.65 : 1.0) * (loud > 0.45 ? 1.0 : 0.58), 0.12, 0.85); if (rateVal && rateVal !== 1) a.playbackRate = rateVal; curHtmlEl = a; let failed = false; const done = () => { clearTimeout(curHtmlStop); if (curHtmlEl === a) { curHtmlEl = null; htmlPlaying = false; } }; const onFail = () => { if (failed) return; failed = true; done(); tryPlayUrls(slotId, urls, idx + 1, loud, rateVal, maxDur, fbVol); }; a.addEventListener("error", onFail, { once: true }); a.addEventListener("ended", done, { once: true }); a.addEventListener("playing", () => { htmlPlaying = true; htmlStartT = performance.now(); htmlPeak = loud > 0.45 ? 0.88 : 0.54; clearTimeout(curHtmlStop); curHtmlStop = setTimeout(() => { done(); fadeStopAudio(a, 90); }, max(200, (maxDur || 1.0) * 1000 - 80)); }, { once: true }); const pr = a.play(); if (pr && typeof pr.catch === "function") pr.catch(() => onFail()); } catch (_) { tryPlayUrls(slotId, urls, idx + 1, loud, rateVal, maxDur, fbVol); }
+      try { const u = urls[idx], w = warmEls.get(slotId), a = (idx === 0 && w && w._src === u) ? w : new Audio(u); a.currentTime = 0; a.volume = clamp((fbVol || 0.60) * (soft ? 0.65 : 1.0) * (loud > 0.45 ? 1.0 : 0.58) * volFactor(), 0, 0.85); if (rateVal && rateVal !== 1) a.playbackRate = rateVal; curHtmlEl = a; let failed = false; const done = () => { clearTimeout(curHtmlStop); if (curHtmlEl === a) { curHtmlEl = null; htmlPlaying = false; } }; const onFail = () => { if (failed) return; failed = true; done(); tryPlayUrls(slotId, urls, idx + 1, loud, rateVal, maxDur, fbVol); }; a.addEventListener("error", onFail, { once: true }); a.addEventListener("ended", done, { once: true }); a.addEventListener("playing", () => { htmlPlaying = true; htmlStartT = performance.now(); htmlPeak = loud > 0.45 ? 0.88 : 0.54; clearTimeout(curHtmlStop); curHtmlStop = setTimeout(() => { done(); fadeStopAudio(a, 90); }, max(200, (maxDur || 1.0) * 1000 - 80)); }, { once: true }); const pr = a.play(); if (pr && typeof pr.catch === "function") pr.catch(() => onFail()); } catch (_) { tryPlayUrls(slotId, urls, idx + 1, loud, rateVal, maxDur, fbVol); }
     }
     async function playSpecific(voiceId, loud = 1) {
       if (!on || (document.hidden && !IS_OVERLAY)) return; ensure();
@@ -1831,7 +2011,7 @@
     function playSwipe(up = true) { if (!ensure()) return; const t = ctx.currentTime, src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); src.buffer = pinkBuf; f.type = "lowpass"; f.frequency.setValueAtTime(up ? 340 : 540, t); f.frequency.exponentialRampToValueAtTime(up ? 640 : 220, t + 0.16); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.02, t + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.19); src.connect(f); f.connect(g); g.connect(master); src.start(t, Math.random()); src.stop(t + 0.21); }
     function stopPurr() { if (purrEl) { try { purrEl.pause(); purrEl.currentTime = 0; } catch (_) {} purrEl = null; } }
     function setLoop(kind, active) {
-      if (kind === "purr") { if (active && !purrEl) { if (!on || (document.hidden && !IS_OVERLAY) || curAnimal.kind !== "cat") return; const urls = candidateUrls("purr"); if (urls.length) try { const a = new Audio(urls[0]); a.loop = true; a.volume = toneMode === "soft" ? 0.22 : 0.30; a.addEventListener("error", () => { if (urls[1] && purrEl === a) { a.src = urls[1]; a.play().catch(() => {}); } }, { once: true }); purrEl = a; a.play().catch(() => { purrEl = null; }); } catch (_) { purrEl = null; } } else if (!active && purrEl) stopPurr(); return; }
+      if (kind === "purr") { if (active && !purrEl) { if (!on || (document.hidden && !IS_OVERLAY) || curAnimal.kind !== "cat") return; const urls = candidateUrls("purr"); if (urls.length) try { const a = new Audio(urls[0]); a.loop = true; a.volume = (toneMode === "soft" ? 0.22 : 0.30) * volFactor(); a.addEventListener("error", () => { if (urls[1] && purrEl === a) { a.src = urls[1]; a.play().catch(() => {}); } }, { once: true }); purrEl = a; a.play().catch(() => { purrEl = null; }); } catch (_) { purrEl = null; } } else if (!active && purrEl) stopPurr(); return; }
       const ref = kind === "sleep" ? sleepNode : rollNode;
       if (active && !ref) { if (!ensure()) return; const t = ctx.currentTime, src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); src.buffer = pinkBuf; src.loop = true; f.type = "lowpass"; f.frequency.value = kind === "sleep" ? 260 : 190; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(kind === "sleep" ? 0.011 : 0.022, t + (kind === "sleep" ? 0.8 : 0.08)); src.connect(f); f.connect(g); g.connect(master); src.start(t); if (kind === "sleep") sleepNode = { n: src, g }; else rollNode = { n: src, g }; }
       else if (!active && ref) { const t = ctx.currentTime; ref.g.gain.cancelScheduledValues(t); ref.g.gain.setTargetAtTime(0, t, 0.12); setTimeout(() => { try { ref.n.stop(); } catch (_) {} try { ref.g.disconnect(); } catch (_) {} }, 500); if (kind === "sleep") sleepNode = null; else rollNode = null; }
@@ -1854,6 +2034,7 @@
       isFetchBlocked: id => { const u = candidateUrls(id)[0]; return !!(u && failedFetch.has(u)); },
       isPending: () => pendingDecode > 0, isMouthActive: () => activeWeb > 0 || htmlPlaying, isEnabled: () => on,
       getTone: () => toneMode, setTone(t) { if (t === "natural" || t === "soft") { toneMode = t; try { localStorage.setItem(TONE_KEY, t); } catch (_) {} updateMasterGain(); } },
+      getVolume: () => volume, setVolume(v, persist = true) { volume = clamp(Math.round(+v || 0), 0, 100); if (persist) try { localStorage.setItem(VOL_KEY, volume); } catch (_) {} updateMasterGain(); if (purrEl) try { purrEl.volume = (toneMode === "soft" ? 0.22 : 0.30) * volFactor(); } catch (_) {} if (!IS_OVERLAY && typeof syncCzVol === "function") syncCzVol(); },
       sampleMouthLevel, paw: s => playPat(s === "both"),
       change(st, prev) { if (st === "stretch" || st === "hop" || st === "pounce") playSwipe(true); else if (st === "yawn" || st === "spinFall" || (prev === "stretch" && st !== "spinFall")) playSwipe(false); if (st === "sleep") sleepStart = performance.now(); },
       frame(st) { setLoop("purr", (st === "purr360" || st === "knead" || st === "bellyRub") && curAnimal.kind === "cat"); setLoop("roll", st === "roll"); setLoop("sleep", st === "sleep" && performance.now() - sleepStart < 14000); }
@@ -2177,13 +2358,22 @@
 
   try { const sc = localStorage.getItem("cat-studio-coat"); if (COATS[sc]) curCoatKey = sc; } catch (_) {}
   try { const rm = localStorage.getItem("cat-studio-rim"); if (rm === "off" || rm === "subtle" || rm === "crisp") curRimMode = rm; } catch (_) {}
-  setActiveCoatVars(curCoatKey);
+  setActiveCoatVars(curCoatKey); CUSTOM_COAT = curCoatKey;
 
   /* 7. TRANSPARENT DESKTOP OVERLAY (?mode=overlay) */
   if (IS_OVERLAY) {
     const cv = $("overlay-cv"); let W = innerWidth, H = innerHeight, ctx = sizeCanvas(cv, W, H);
     const reducedMQ = matchMedia("(prefers-reduced-motion: reduce)");
-    let paused = false, hiddenFs = false, lastTs = 0, lastBox = null;
+    let paused = false, hiddenFs = false, lastDrawTs = 0, lastBox = null;
+    let enabled = true, stayVisible = true, keepCursor = true, pointerFront = true, fpsCap = 60, slowFps = 0, slowAcc = 0;
+    let ptrX = W * 0.5, ptrY = H * 0.5;
+    const syncCursorCss = () => { document.documentElement.style.cursor = keepCursor ? "" : "none"; };
+    const drawPointer = (x, y) => {
+      ctx.save(); ctx.translate(x, y); ctx.scale(1.12, 1.12);
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 21); ctx.lineTo(5.2, 16.4); ctx.lineTo(8.8, 24.6); ctx.lineTo(12.4, 22.9); ctx.lineTo(8.9, 14.9); ctx.lineTo(15.4, 14.9); ctx.closePath();
+      ctx.shadowColor = "rgba(0,0,0,0.30)"; ctx.shadowBlur = 5; ctx.shadowOffsetY = 1.5; ctx.fillStyle = "#ffffff"; ctx.fill();
+      ctx.shadowColor = "transparent"; ctx.lineWidth = 1.6; ctx.strokeStyle = "#1b1a18"; ctx.lineJoin = "round"; ctx.stroke(); ctx.restore();
+    };
     const getScale = () => 1.0 * (curAnimal.scale || 1);
     const ovCtrl = makeController({ x: W * 0.5, y: H * 0.5, scale: getScale(), reducedMotion: reducedMQ.matches });
     ovCtrl.on("meow", e => Sound.meow(e.loud));
@@ -2191,14 +2381,23 @@
     const applyCfg = cfg => {
       if (!cfg) return;
       if (cfg.pet && COATS[cfg.pet]) { curCoatKey = cfg.pet; setActiveCoatVars(curCoatKey); ovCtrl.setScale(getScale()); }
+      CUSTOM_COAT = curCoatKey; setCustomState(cfg, curCoatKey);
       if (typeof cfg.sound === "boolean") Sound.setEnabled(cfg.sound);
+      if (typeof cfg.volume === "number") Sound.setVolume(cfg.volume, false);
       if (typeof cfg.paused === "boolean") paused = cfg.paused;
+      if (typeof cfg.enabled === "boolean") enabled = cfg.enabled;
+      if (typeof cfg.stayVisible === "boolean") stayVisible = cfg.stayVisible;
+      if (typeof cfg.keepCursor === "boolean") keepCursor = cfg.keepCursor;
+      if (typeof cfg.pointerFront === "boolean") pointerFront = cfg.pointerFront;
+      if (typeof cfg.fpsCap === "number") fpsCap = clamp(cfg.fpsCap, 15, 60);
+      syncCursorCss();
       Sound.reloadVoicePrefs();
     };
     addEventListener("resize", () => { W = innerWidth; H = innerHeight; ctx = sizeCanvas(cv, W, H); ovCtrl.setBounds(W, H); lastBox = null; });
     addEventListener("storage", e => {
-      if (e.key === "cat-studio-coat" && COATS[e.newValue]) { curCoatKey = e.newValue; setActiveCoatVars(curCoatKey); ovCtrl.setScale(getScale()); }
+      if (e.key === "cat-studio-coat" && COATS[e.newValue]) { curCoatKey = e.newValue; CUSTOM_COAT = curCoatKey; setActiveCoatVars(curCoatKey); ovCtrl.setScale(getScale()); }
       if (e.key === "cat-studio-sound") Sound.setEnabled(e.newValue !== "off");
+      if (e.key === "cat-studio-vol") Sound.setVolume(+e.newValue || 0, false);
       if (e.key === "pet-studio-take-idx-v9" || e.key === "pet-studio-real-urls-v9") Sound.reloadVoicePrefs();
     });
     let cfgSeen = false;
@@ -2207,7 +2406,7 @@
       TAURI.event.listen("pet:input", ev => {
         const d = ev.payload || {}, t = performance.now();
         if (typeof d.fullscreen === "boolean") hiddenFs = d.fullscreen;
-        if (typeof d.nx === "number" && typeof d.ny === "number") ovCtrl.pointerMove(clamp(d.nx * W, 0, W), clamp(d.ny * H, 0, H), t);
+        if (typeof d.nx === "number" && typeof d.ny === "number") { ptrX = clamp(d.nx * W, 0, W); ptrY = clamp(d.ny * H, 0, H); ovCtrl.pointerMove(ptrX, ptrY, t); }
         if (d.down) ovCtrl.press(d.down, undefined, undefined, t);
         if (d.wheelX || d.wheelY) ovCtrl.scroll(d.wheelX || 0, d.wheelY || 0, t);
       });
@@ -2221,7 +2420,8 @@
       const hintEl = $("web-hint"), toastEl = $("web-toast"), studioLink = $("web-studio-link");
       if (studioLink) studioLink.href = CLEAN_HREF;
       if (hintEl) setTimeout(() => hintEl.classList.add("dim"), 8000);
-      const pets = ["calico", "tuxedo", "black", "orange", "collie", "spitz", "dog", "lamb", "ram", "stoat"];
+      const pets = ["calico", "tuxedo", "black", "orange", "ragdoll", "collie", "golden", "spitz", "dog", "dachshund", "fox", "lamb", "ram", "stoat", "redpanda", "crab"];
+      addEventListener("pointermove", e => { ptrX = e.clientX; ptrY = e.clientY; }, { passive: true });
       let toastT = 0;
       const webToast = msg => { if (!toastEl) return; toastEl.textContent = msg; toastEl.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove("show"), 1400); };
       addEventListener("keydown", e => {
@@ -2231,19 +2431,27 @@
         if (k === "s") { Sound.setEnabled(!Sound.isEnabled()); webToast(Sound.isEnabled() ? "Sound on" : "Sound off"); return; }
         const idx = k === "0" ? 9 : (k >= "1" && k <= "9" ? +k - 1 : -1);
         if (idx >= 0 && pets[idx] && COATS[pets[idx]]) {
-          curCoatKey = pets[idx]; setActiveCoatVars(curCoatKey); try { localStorage.setItem("cat-studio-coat", curCoatKey); } catch (_) {}
+          curCoatKey = pets[idx]; CUSTOM_COAT = curCoatKey; setActiveCoatVars(curCoatKey); try { localStorage.setItem("cat-studio-coat", curCoatKey); } catch (_) {}
           ovCtrl.setScale(getScale()); webToast(curCoat.label || curCoatKey);
         }
       });
     }
     const tick = ts => {
       requestAnimationFrame(tick);
-      const dt = min((ts - (lastTs || ts - 16)) / 1000, 0.05); lastTs = ts; if (dt <= 0) return;
+      const lim = min(60, max(15, fpsCap)), eff = slowFps ? min(lim, slowFps) : lim;
+      if (lastDrawTs && ts - lastDrawTs < 1000 / eff - 0.5) return;
+      const rawDt = (ts - (lastDrawTs || ts - 16)) / 1000; lastDrawTs = ts;
+      const dt = min(rawDt, 0.05); if (dt <= 0) return;
       if (lastBox) { ctx.clearRect(floor(lastBox[0]), floor(lastBox[1]), ceil(lastBox[2] - lastBox[0]) + 2, ceil(lastBox[3] - lastBox[1]) + 2); lastBox = null; }
-      if (paused || hiddenFs) return;
+      if (!enabled || paused || (hiddenFs && !stayVisible)) return;
+      if (rawDt > 0.032) { slowAcc = min(60, slowAcc + 1); if (slowAcc > 24) slowFps = 30; } else if (slowAcc > 0) slowAcc--;
       const out = ovCtrl.update(dt, performance.now()); Sound.frame(ovCtrl.state);
+      const needPtr = !keepCursor;
+      if (needPtr && !pointerFront) drawPointer(ptrX, ptrY);
       drawCat(ctx, out.pose, { x: out.x, y: out.y, scale: out.scale, view: [0, 0, W, H] });
+      if (needPtr && pointerFront) drawPointer(ptrX, ptrY);
       const sc = out.scale; lastBox = [out.x - 150 * sc, out.y - 195 * sc, out.x + 150 * sc, out.y + 95 * sc];
+      if (needPtr) { lastBox[0] = min(lastBox[0], ptrX - 12); lastBox[1] = min(lastBox[1], ptrY - 12); lastBox[2] = max(lastBox[2], ptrX + 24); lastBox[3] = max(lastBox[3], ptrY + 34); }
     };
     requestAnimationFrame(tick);
     return;
@@ -2304,7 +2512,7 @@
   const avCtx = avScratch.getContext("2d", { willReadFrequently: true });
   function paintPetAvatar(cv, coatKey) {
     const ctx = sizeCanvas(cv, 32, 32); ctx.clearRect(0, 0, 32, 32);
-    const an = ANIMALS[COATS[coatKey].animal || "cat"], isFull = an.kind === "lamb" || an.kind === "ram" || an.kind === "stoat";
+    const an = ANIMALS[COATS[coatKey].animal || "cat"], isFull = an.kind === "lamb" || an.kind === "ram" || an.kind === "stoat" || an.kind === "redpanda" || an.kind === "crab";
     const avClip = isFull ? "idle" : "sit", avYaw = isFull ? -28 * DEG : (coatKey === "calico" || coatKey === "tuxedo" ? -18 * DEG : HERO_YAW);
     avCtx.setTransform(1, 0, 0, 1, 0, 0); avCtx.clearRect(0, 0, 110, 110);
     drawPoseAt(avCtx, avClip, 0, avYaw, { x: 55, y: 84, scale: 0.72 * (an.scale || 1), shadow: false, rim: false, stickerShadow: false, outline: true, fx: false, coat: coatKey });
@@ -2314,16 +2522,14 @@
     ctx.save(); ctx.beginPath(); ctx.arc(16, 16, 15.2, 0, TAU); ctx.clip(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
     ctx.drawImage(avScratch, x0, y0, srcW, srcH, (32 - dw) / 2, (32 - dh) / 2 + (isFull ? 0.3 : 0.8), dw, dh); ctx.restore();
   }
-  const catKeys = ["calico", "tuxedo", "black", "orange"], aniKeys = ["collie", "spitz", "dog", "lamb", "ram", "stoat"];
+  const catKeys = ["calico", "tuxedo", "black", "orange", "ragdoll"], aniKeys = ["collie", "golden", "spitz", "dog", "dachshund", "fox", "lamb", "ram", "stoat", "redpanda", "crab"];
   const makePB = k => `<button type="button" class="pb-item" data-coat="${k}" title="${COATS[k].label}" aria-label="${COATS[k].label}"><span class="pb-ring"><canvas aria-hidden="true"></canvas></span><span>${COATS[k].short}</span></button>`;
   $("pet-bar").innerHTML = catKeys.map(makePB).join("") + '<span class="pb-sep" aria-hidden="true"></span>' + aniKeys.map(makePB).join("");
   let barPainted = false;
   function paintPetBar() { for (const btn of $("pet-bar").querySelectorAll(".pb-item")) { const k = btn.dataset.coat; btn.classList.toggle("on", k === curCoatKey); btn.setAttribute("aria-pressed", String(k === curCoatKey)); if (!barPainted) paintPetAvatar(btn.querySelector("canvas"), k); } barPainted = true; }
   $("pet-bar").addEventListener("click", e => {
     const b = e.target.closest(".pb-item"); if (!b || b.dataset.coat === curCoatKey) return;
-    curCoatKey = b.dataset.coat; setActiveCoatVars(curCoatKey); try { localStorage.setItem("cat-studio-coat", curCoatKey); } catch (_) {}
-    if (TAURI && TAURI.core) TAURI.core.invoke("set_pref", { key: "pet", value: curCoatKey }).catch(() => {});
-    refreshAppearance();
+    selectPet(b.dataset.coat);
   });
   function setRimMode(m) { if (m === curRimMode) return; curRimMode = m; try { localStorage.setItem("cat-studio-rim", m); } catch (_) {} applyThemeVars(); invalidateSheets(); if (curTab === "rig") { rebuildStrip(); rigDirty = true; } }
   $("rig-rims").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setRimMode(b.dataset.rim); });
@@ -2363,10 +2569,10 @@
   });
 
   const Vol = { el: $("vol"), level: 50, mute: false, id: null, hide: 0, back: 0 };
-  try { const sv = localStorage.getItem("cat-studio-vol"); if (sv != null && +sv >= 0 && +sv <= 100) Vol.level = +sv; } catch (_) {}
+  try { const sv = localStorage.getItem("cat-studio-vol"); if (sv != null && +sv >= 0 && +sv <= 100) Vol.level = +sv; else Vol.level = Sound.getVolume(); } catch (_) { Vol.level = Sound.getVolume(); }
   const paintVol = v => { const off = Vol.mute || v <= 0; Vol.el.setAttribute("aria-valuenow", Math.round(v)); Vol.el.querySelector(".vol-fill").style.transform = `scaleY(${v / 100})`; Vol.el.querySelector(".w1").style.display = off ? "none" : ""; Vol.el.querySelector(".w2").style.display = !off && v > 50 ? "" : "none"; Vol.el.querySelector(".vx").style.display = off ? "" : "none"; };
   const showVol = () => { clearTimeout(Vol.hide); Vol.el.classList.toggle("on", curTab === "pg"); Vol.hide = setTimeout(() => { if (Vol.id == null) Vol.el.classList.remove("on"); }, 1600); };
-  const setVol = v => { clearTimeout(Vol.back); Vol.level = clamp(v, 0, 100); paintVol(Vol.level); showVol(); try { localStorage.setItem("cat-studio-vol", Vol.level); } catch (_) {} };
+  const setVol = v => { clearTimeout(Vol.back); Vol.level = clamp(Math.round(v), 0, 100); paintVol(Vol.level); showVol(); try { localStorage.setItem("cat-studio-vol", Vol.level); } catch (_) {} Sound.setVolume(Vol.level, false); };
   const bumpVol = () => { clearTimeout(Vol.back); paintVol(Vol.level > 80 ? Vol.level - 20 : Vol.level + 20); showVol(); Vol.back = setTimeout(() => { paintVol(Vol.level); showVol(); }, 800); };
   const volFromPtr = e => { const r = Vol.el.querySelector(".vol-track").getBoundingClientRect(), prev = Vol.level; Vol.mute = false; const next = clamp(Math.round((r.bottom - e.clientY) / r.height * 100), 0, 100); setVol(next); if (next !== prev) ctrl.meow(next > prev ? 1 : 0); };
   Vol.el.addEventListener("pointerdown", e => { e.stopPropagation(); if (e.button || Vol.id != null) return; Vol.id = e.pointerId; Vol.el.classList.add("held"); try { Vol.el.setPointerCapture(e.pointerId); } catch (_) {} volFromPtr(e); });
@@ -2375,6 +2581,70 @@
   Vol.el.addEventListener("keydown", e => { const d = { ArrowUp: 2, ArrowRight: 2, ArrowDown: -2, ArrowLeft: -2 }[e.key]; if (d) { e.preventDefault(); Vol.mute = false; setVol(Vol.level + d); ctrl.meow(d > 0 ? 1 : 0); } });
   addEventListener("keydown", e => { const m = /Volume(Up|Down|Mute)$/.exec(e.key || "") || /Volume(Up|Down|Mute)$/.exec(e.code || ""); if (m) { if (m[1] === "Mute") { if (!e.repeat) Vol.mute = !Vol.mute; setVol(Vol.level); } else { Vol.mute = false; setVol(Vol.level + (m[1] === "Up" ? 2 : -2)); } } }, true);
   paintVol(Vol.level);
+  Sound.setVolume(Vol.mute ? 0 : Vol.level, false);
+
+  /* 8b. CAT CURSOR 2.0 — PET SHOP, CUSTOMIZE PANEL, SHARED PREFS */
+  const setPref = (key, value) => { if (TAURI && TAURI.core) TAURI.core.invoke("set_pref", { key, value }).catch(() => {}); };
+  let ccEnabled = true, ccKeep = true, ccFront = true, ccStay = true, ccCapture = true, ccFps = 60;
+  const SHOP_KEYS = ["tiger", "lion", "wolf", "panda", "penguin", "capybara", "axolotl", "sphynx", "bordercollie", "husky", "shiba", "bunny", "hamster", "guineapig", "raccoon", "koala", "sloth", "otter", "ferret", "chihuahua", "bear"];
+  const FUR_SWATCHES = ["", "#FAF3E5", "#E2A857", "#E06A2B", "#C85A2A", "#EE8E35", "#8A4F2A", "#7E8794", "#1C1D22", "#F6EFE6", "#F8B7C6", "#A67B4E", "#6E7683", "#C99762"];
+  const EYE_SWATCHES = ["", "#EAB73C", "#A6D44E", "#5B9BE6", "#7CD4E8", "#F2A93B", "#FFE9C6", "#E8A0B4", "#2B1B14", "#FFFFFF", "#B46BF2", "#F25C54"];
+  function syncCzVol() { const r = $("cz-vol"); if (!r) return; r.value = Sound.getVolume(); $("cz-vol-lbl").textContent = Math.round(Sound.getVolume()) + "%"; }
+  function paintShopGrid() {
+    const g = $("shop-grid"); if (!g) return;
+    if (!g.children.length) g.innerHTML = SHOP_KEYS.map(k => `<button type="button" class="shop-card" data-coat="${k}" title="${COATS[k].label}"><canvas></canvas><span>${COATS[k].short}</span></button>`).join("");
+    for (const b of g.children) { const k = b.dataset.coat; b.classList.toggle("on", k === curCoatKey); b.setAttribute("aria-pressed", String(k === curCoatKey)); paintPetAvatar(b.querySelector("canvas"), k); }
+  }
+  function selectPet(k) {
+    if (!COATS[k]) return;
+    curCoatKey = k; CUSTOM_COAT = k; setActiveCoatVars(curCoatKey);
+    try { localStorage.setItem("cat-studio-coat", k); } catch (_) {}
+    setPref("pet", k); refreshAppearance(); paintShopGrid();
+  }
+  function buildSwatches(el, list, kind, fallback) {
+    el.innerHTML = list.map(c => c ? `<button type="button" class="cz-sw" data-hex="${c}" style="background:${c}" title="${c}" aria-label="${c}"></button>` : `<button type="button" class="cz-sw auto" data-hex="" title="Default" aria-label="Default"></button>`).join("") + `<label class="cz-pick" title="Custom colour"><input type="color" id="cz-${kind}-pick" value="${fallback}" aria-label="Custom ${kind} colour"></label>`;
+  }
+  buildSwatches($("cz-fur"), FUR_SWATCHES, "fur", "#E2A857");
+  buildSwatches($("cz-eye"), EYE_SWATCHES, "eye", "#EAB73C");
+  function syncCustomizeUI() {
+    $("cz-fur").querySelectorAll(".cz-sw").forEach(b => b.classList.toggle("on", (b.dataset.hex || "") === CUSTOM.fur));
+    $("cz-eye").querySelectorAll(".cz-sw").forEach(b => b.classList.toggle("on", (b.dataset.hex || "") === CUSTOM.eyeRing));
+    if (CUSTOM.fur) $("cz-fur-pick").value = CUSTOM.fur; if (CUSTOM.eyeRing) $("cz-eye-pick").value = CUSTOM.eyeRing;
+    $("cz-outline").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.outline === CUSTOM.outline));
+    $("cz-shading").querySelectorAll("button").forEach(b => b.classList.toggle("on", (b.dataset.shade === "soft") === CUSTOM.shading));
+    $("cz-enabled").classList.toggle("on", ccEnabled); $("cz-enabled").textContent = ccEnabled ? "On" : "Off";
+    $("cz-keep").classList.toggle("on", ccKeep); $("cz-keep").textContent = ccKeep ? "On" : "Off";
+    $("cz-stay").classList.toggle("on", ccStay); $("cz-stay").textContent = ccStay ? "On" : "Off";
+    $("cz-capture").classList.toggle("on", ccCapture); $("cz-capture").textContent = ccCapture ? "On" : "Off";
+    $("cz-pointer").querySelectorAll("button").forEach(b => b.classList.toggle("on", (b.dataset.front === "1") === ccFront));
+    $("cz-fps").querySelectorAll("button").forEach(b => b.classList.toggle("on", +b.dataset.fps === ccFps));
+    const cb = $("companion-btn"); if (cb) { cb.classList.toggle("off", !ccEnabled); cb.setAttribute("aria-pressed", String(ccEnabled)); const lb = $("companion-lbl"); if (lb) lb.textContent = ccEnabled ? "Pet On" : "Pet Off"; }
+    syncCzVol();
+  }
+  const toggleCompanion = () => { ccEnabled = !ccEnabled; syncCustomizeUI(); setPref("enabled", ccEnabled); toastMsg(ccEnabled ? "Cursor companion on" : "Cursor companion off — Alt+Shift+C toggles"); };
+  $("companion-btn").addEventListener("click", toggleCompanion);
+  $("cz-enabled").addEventListener("click", toggleCompanion);
+  $("shop-btn").addEventListener("click", () => { paintShopGrid(); $("shop-modal").classList.add("open"); });
+  $("shop-close").addEventListener("click", () => $("shop-modal").classList.remove("open"));
+  $("shop-modal").addEventListener("click", e => { if (e.target === $("shop-modal")) $("shop-modal").classList.remove("open"); });
+  $("shop-grid").addEventListener("click", e => { const b = e.target.closest(".shop-card"); if (b) selectPet(b.dataset.coat); });
+  $("customize-btn").addEventListener("click", () => { syncCustomizeUI(); $("customize-modal").classList.add("open"); });
+  $("cz-close").addEventListener("click", () => $("customize-modal").classList.remove("open"));
+  $("customize-modal").addEventListener("click", e => { if (e.target === $("customize-modal")) $("customize-modal").classList.remove("open"); });
+  addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".vm-back.open").forEach(m => m.classList.remove("open")); });
+  $("cz-vol").addEventListener("input", e => { const v = clamp(+e.target.value || 0, 0, 100); Vol.mute = false; setVol(v); setPref("volume", v); syncCzVol(); });
+  $("cz-shading").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; CUSTOM.shading = b.dataset.shade === "soft"; setPref("shading", CUSTOM.shading); syncCustomizeUI(); refreshAppearance(); });
+  $("cz-outline").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; CUSTOM.outline = b.dataset.outline; setPref("outline", CUSTOM.outline); syncCustomizeUI(); refreshAppearance(); });
+  $("cz-fur").addEventListener("click", e => { const b = e.target.closest(".cz-sw"); if (!b) return; CUSTOM.fur = b.dataset.hex || ""; setPref("fur", CUSTOM.fur); syncCustomizeUI(); refreshAppearance(); });
+  $("cz-eye").addEventListener("click", e => { const b = e.target.closest(".cz-sw"); if (!b) return; CUSTOM.eyeRing = b.dataset.hex || ""; setPref("eyeRing", CUSTOM.eyeRing); syncCustomizeUI(); refreshAppearance(); });
+  $("cz-fur-pick").addEventListener("input", e => { CUSTOM.fur = e.target.value; setPref("fur", CUSTOM.fur); syncCustomizeUI(); refreshAppearance(); });
+  $("cz-eye-pick").addEventListener("input", e => { CUSTOM.eyeRing = e.target.value; setPref("eyeRing", CUSTOM.eyeRing); syncCustomizeUI(); refreshAppearance(); });
+  $("cz-keep").addEventListener("click", () => { ccKeep = !ccKeep; setPref("keepCursor", ccKeep); syncCustomizeUI(); });
+  $("cz-pointer").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; ccFront = b.dataset.front === "1"; setPref("pointerFront", ccFront); syncCustomizeUI(); });
+  $("cz-stay").addEventListener("click", () => { ccStay = !ccStay; setPref("stayVisible", ccStay); syncCustomizeUI(); });
+  $("cz-capture").addEventListener("click", () => { ccCapture = !ccCapture; setPref("showInCapture", ccCapture); syncCustomizeUI(); });
+  $("cz-fps").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; ccFps = clamp(+b.dataset.fps || 60, 15, 60); setPref("fpsCap", ccFps); syncCustomizeUI(); });
+  syncCustomizeUI();
 
   const Files = (() => {
     const list = [], trash = [], TAGS = { Red: "#ff5147", Orange: "#ff9f0a", Yellow: "#ffd012", Green: "#32d058", Blue: "#2f8cff", Purple: "#bf5af2", Gray: "#98989d" };
@@ -2461,7 +2731,7 @@
     const restDk = DOCK_MAIN.find(d => d.id === "rest"); if (restDk) restDk.el.querySelector(".dock-lbl").textContent = curAnimal.kind === "cat" ? "Rest" : clipLabel("sleep");
     if (curTab === "rig") syncRigControls(); if (sheetOpen) $("sh-ttl").textContent = `${clipLabel(sheetOpen)} — ${min(16, CLIPS[sheetOpen].frames)} keyframes (${curCoat.label})`;
   }
-  function refreshAppearance() { applyThemeVars(); paintPetBar(); syncSpeciesLabels(); invalidateSheets(); for (const d of ALL_DOCK) { d.shown = null; if (curTab === "pg") paintDockCell(d, d.still); } if (curTab === "pg") ctrl.setScale(getScale()); if (curTab === "rig") { rebuildStrip(); rigDirty = true; } }
+  function refreshAppearance() { applyThemeVars(); barPainted = false; paintPetBar(); paintShopGrid(); syncSpeciesLabels(); invalidateSheets(); for (const d of ALL_DOCK) { d.shown = null; if (curTab === "pg") paintDockCell(d, d.still); } if (curTab === "pg") ctrl.setScale(getScale()); if (curTab === "rig") { rebuildStrip(); rigDirty = true; } }
 
   const pgTop = () => $("pg-stage").getBoundingClientRect().top, stageEl = $("pg-stage");
   const hitYarn = (x, y, type) => { const c = Yarn.center(), b = Yarn.b, d = hypot(x - c.x, y - c.y); return type === "aim" ? d < b.r + 34 : (hypot(b.vx, b.vz) > 25 && d < b.r + 120) || d < b.r + (type === "mouse" ? 14 : 20) || b.tail.some(p => hypot(x - p.x, y - p.z * SE) < 12); };
@@ -2554,6 +2824,15 @@
       refreshAppearance();
     }
     if (typeof cfg.sound === "boolean" && cfg.sound !== Sound.isEnabled()) Sound.setEnabled(cfg.sound);
+    CUSTOM_COAT = curCoatKey; setCustomState(cfg, curCoatKey);
+    if (typeof cfg.enabled === "boolean") ccEnabled = cfg.enabled;
+    if (typeof cfg.volume === "number") setVol(cfg.volume);
+    if (typeof cfg.keepCursor === "boolean") ccKeep = cfg.keepCursor;
+    if (typeof cfg.pointerFront === "boolean") ccFront = cfg.pointerFront;
+    if (typeof cfg.showInCapture === "boolean") ccCapture = cfg.showInCapture;
+    if (typeof cfg.stayVisible === "boolean") ccStay = cfg.stayVisible;
+    if (typeof cfg.fpsCap === "number") ccFps = clamp(cfg.fpsCap, 15, 60);
+    syncCustomizeUI(); refreshAppearance();
   };
   if (TAURI && TAURI.event) {
     TAURI.event.listen("pet:config", ev => { studioCfgSeen = true; applyStudioCfg(ev.payload); });
@@ -2562,8 +2841,9 @@
     TAURI.core.invoke("get_config").then(cfg => { if (!studioCfgSeen) applyStudioCfg(cfg); }).catch(() => {});
   }
   addEventListener("storage", e => {
-    if (e.key === "cat-studio-coat" && COATS[e.newValue] && e.newValue !== curCoatKey) { curCoatKey = e.newValue; setActiveCoatVars(curCoatKey); refreshAppearance(); }
+    if (e.key === "cat-studio-coat" && COATS[e.newValue] && e.newValue !== curCoatKey) { curCoatKey = e.newValue; CUSTOM_COAT = curCoatKey; setActiveCoatVars(curCoatKey); refreshAppearance(); }
     else if (e.key === "cat-studio-sound") Sound.setEnabled(e.newValue !== "off");
+    else if (e.key === "cat-studio-vol") { const v = +e.newValue; if (v >= 0 && v <= 100) { Vol.level = v; paintVol(v); Sound.setVolume(v, false); syncCzVol(); } }
   });
   const webPetBtn = $("web-pet-btn"); if (webPetBtn && !TAURI) webPetBtn.href = CLEAN_HREF + "?mode=overlay";
 
@@ -2799,7 +3079,7 @@
     triggerInstallDownload(`https://github.com/${repo}/releases/latest/download/${encodeURIComponent(asset)}`, asset);
   });
 
-  applyThemeVars(); paintPetBar(); syncSpeciesLabels();
+  applyThemeVars(); paintPetBar(); paintShopGrid(); syncSpeciesLabels(); syncCustomizeUI();
   for (const d of ALL_DOCK) paintDockCell(d, d.still);
   let lastTs = 0;
   function frame(ts) {

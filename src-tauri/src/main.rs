@@ -11,22 +11,42 @@ const BROWSER_ARGS: &str =
     "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,CalculateNativeWinOcclusion --autoplay-policy=no-user-gesture-required --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-renderer-backgrounding";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", default)]
 struct PetConfig {
     pet: String,
     sound: bool,
     paused: bool,
+    enabled: bool,
+    volume: u8,
+    fur: String,
+    eye_ring: String,
+    outline: String,
+    shading: bool,
+    keep_cursor: bool,
+    pointer_front: bool,
+    show_in_capture: bool,
+    stay_visible: bool,
+    fps_cap: u8,
 }
 
 impl Default for PetConfig {
     fn default() -> Self {
-        Self { pet: "calico".into(), sound: true, paused: false }
+        Self {
+            pet: "calico".into(), sound: true, paused: false,
+            enabled: true, volume: 70,
+            fur: String::new(), eye_ring: String::new(),
+            outline: "normal".into(), shading: true,
+            keep_cursor: true, pointer_front: true,
+            show_in_capture: true, stay_visible: true,
+            fps_cap: 60,
+        }
     }
 }
 
 struct SharedState(Mutex<PetConfig>);
 
 struct TrayHandles {
+    enabled: CheckMenuItem<tauri::Wry>,
     pause: CheckMenuItem<tauri::Wry>,
     sound: CheckMenuItem<tauri::Wry>,
 }
@@ -66,8 +86,19 @@ fn save_config(app: &AppHandle, cfg: &PetConfig) {
 fn broadcast_config(app: &AppHandle, cfg: &PetConfig) {
     save_config(app, cfg);
     if let Some(tray) = app.try_state::<TrayHandles>() {
+        let _ = tray.enabled.set_checked(cfg.enabled);
         let _ = tray.pause.set_checked(cfg.paused);
         let _ = tray.sound.set_checked(cfg.sound);
+    }
+    if let Some(ov) = app.get_webview_window("overlay") {
+        #[cfg(target_os = "windows")]
+        win::apply_window_state(&ov, cfg);
+        #[cfg(target_os = "macos")]
+        mac::apply_window_state(&ov, cfg);
+        #[cfg(not(any(target_os = "windows", target_os = "macos")))]
+        {
+            let _ = (&ov, cfg);
+        }
     }
     let _ = app.emit("pet:config", cfg);
 }
@@ -85,6 +116,19 @@ fn set_pref(app: AppHandle, state: State<'_, SharedState>, key: String, value: s
             "pet" => if let Some(s) = value.as_str() { g.pet = s.into(); },
             "sound" => if let Some(b) = value.as_bool() { g.sound = b; },
             "paused" => if let Some(b) = value.as_bool() { g.paused = b; },
+            "enabled" => if let Some(b) = value.as_bool() { g.enabled = b; },
+            "volume" => if let Some(n) = value.as_u64() { g.volume = n.min(100) as u8; },
+            "fur" => if let Some(s) = value.as_str() { g.fur = s.into(); },
+            "eyeRing" => if let Some(s) = value.as_str() { g.eye_ring = s.into(); },
+            "outline" => if let Some(s) = value.as_str() {
+                if matches!(s, "thin" | "normal" | "thick" | "none") { g.outline = s.into(); }
+            },
+            "shading" => if let Some(b) = value.as_bool() { g.shading = b; },
+            "keepCursor" => if let Some(b) = value.as_bool() { g.keep_cursor = b; },
+            "pointerFront" => if let Some(b) = value.as_bool() { g.pointer_front = b; },
+            "showInCapture" => if let Some(b) = value.as_bool() { g.show_in_capture = b; },
+            "stayVisible" => if let Some(b) = value.as_bool() { g.stay_visible = b; },
+            "fpsCap" => if let Some(n) = value.as_u64() { g.fps_cap = n.clamp(15, 60) as u8; },
             _ => {}
         }
         updated = Some(g.clone());
@@ -138,7 +182,10 @@ mod win {
     const WM_HOTKEY: u32 = 0x0312;
     const MOD_ALT: u32 = 0x0001;
     const MOD_CONTROL: u32 = 0x0002;
+    const MOD_SHIFT: u32 = 0x0004;
     const MOD_NOREPEAT: u32 = 0x4000;
+    const WDA_NONE: u32 = 0x0000_0000;
+    const WDA_EXCLUDEFROMCAPTURE: u32 = 0x0000_0011;
 
     #[repr(C)] #[derive(Clone, Copy)] struct POINT { x: i32, y: i32 }
     #[repr(C)] #[derive(Clone, Copy)] struct RECT { left: i32, top: i32, right: i32, bottom: i32 }
@@ -167,6 +214,7 @@ mod win {
         fn DispatchMessageW(lp_msg: *const MSG) -> isize;
         fn RegisterHotKey(hwnd: isize, id: i32, fs_modifiers: u32, vk: u32) -> i32;
         fn UnregisterHotKey(hwnd: isize, id: i32) -> i32;
+        fn SetWindowDisplayAffinity(hwnd: isize, affinity: u32) -> i32;
     }
     #[link(name = "kernel32")] extern "system" { fn GetModuleHandleW(name: *const u16) -> isize; }
 
@@ -215,6 +263,22 @@ mod win {
         unsafe { SetWindowPos(hwnd, HWND_TOPMOST, x, y, w, h, SWP_NOACTIVATE | SWP_SHOWWINDOW); }
     }
 
+    pub fn apply_window_state(ov: &tauri::WebviewWindow, cfg: &PetConfig) {
+        if cfg.enabled {
+            let _ = ov.show();
+            if let Ok(h) = ov.hwnd() {
+                let hwnd = h.0 as isize;
+                let ex = unsafe { GetWindowLongPtrW(hwnd, GWL_EXSTYLE) };
+                unsafe { SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE); }
+                if cfg.stay_visible { span_virtual_screen(hwnd); }
+                let affinity = if cfg.show_in_capture { WDA_NONE } else { WDA_EXCLUDEFROMCAPTURE };
+                unsafe { SetWindowDisplayAffinity(hwnd, affinity); }
+            }
+        } else {
+            let _ = ov.hide();
+        }
+    }
+
     // A foreground window only suppresses the pet when it actually covers its whole monitor.
     // SHQueryUserNotificationState reports QUNS_BUSY on plenty of normal desktops and hid the pet everywhere.
     fn is_fullscreen() -> bool {
@@ -252,6 +316,7 @@ mod win {
             HOOK.store(hook as usize, Ordering::Relaxed);
             RegisterHotKey(0, 1, MOD_CONTROL | MOD_ALT | MOD_NOREPEAT, b'P' as u32);
             RegisterHotKey(0, 2, MOD_CONTROL | MOD_ALT | MOD_NOREPEAT, b'S' as u32);
+            RegisterHotKey(0, 3, MOD_ALT | MOD_SHIFT | MOD_NOREPEAT, b'C' as u32);
             let mut msg = MSG { hwnd: 0, message: 0, w_param: 0, l_param: 0, time: 0, pt: POINT { x: 0, y: 0 } };
             while GetMessageW(&mut msg, 0, 0, 0) > 0 {
                 if msg.message == WM_HOTKEY {
@@ -264,11 +329,17 @@ mod win {
                     } else if msg.w_param == 2 {
                         let ah = app_hk.clone();
                         tauri::async_runtime::spawn(async move { open_or_focus_studio(ah).await });
+                    } else if msg.w_param == 3 {
+                        if let Some(st) = app_hk.try_state::<SharedState>() {
+                            let mut next = None;
+                            if let Ok(mut g) = st.0.lock() { g.enabled = !g.enabled; next = Some(g.clone()); }
+                            if let Some(c) = next { broadcast_config(&app_hk, &c); }
+                        }
                     }
                 }
                 TranslateMessage(&msg); DispatchMessageW(&msg);
             }
-            UnregisterHotKey(0, 1); UnregisterHotKey(0, 2);
+            UnregisterHotKey(0, 1); UnregisterHotKey(0, 2); UnregisterHotKey(0, 3);
             if hook != 0 { UnhookWindowsHookEx(hook); }
         });
 
@@ -336,6 +407,10 @@ mod mac {
         let _ = ov.set_size(tauri::LogicalSize::new(b.size.width.max(1.0), b.size.height.max(1.0)));
     }
 
+    pub fn apply_window_state(ov: &tauri::WebviewWindow, cfg: &PetConfig) {
+        if cfg.enabled { let _ = ov.show(); } else { let _ = ov.hide(); }
+    }
+
     pub fn spawn_input(app: AppHandle) {
         std::thread::spawn(move || {
             let (mut pl, mut pr, mut pm) = (false, false, false);
@@ -366,9 +441,9 @@ mod mac {
 
 fn build_tray(app: &AppHandle, cfg: &PetConfig) -> tauri::Result<TrayHandles> {
     let pets = [
-        ("calico", "Calico Cat"), ("tuxedo", "Tuxedo Cat"), ("black", "Noir Cat"), ("orange", "Orange Tabby"),
-        ("collie", "Collie Pup"), ("spitz", "Spitz Pup"), ("dog", "Brown Dog"),
-        ("lamb", "Cloud Lamb"), ("ram", "Horned Lamb"), ("stoat", "Winter Stoat"),
+        ("calico", "Calico Cat"), ("tuxedo", "Tuxedo Cat"), ("black", "Noir Cat"), ("orange", "Orange Tabby"), ("ragdoll", "Ragdoll Cat"),
+        ("collie", "Collie Pup"), ("golden", "Golden Retriever"), ("spitz", "Spitz Pup"), ("dog", "Brown Dog"), ("dachshund", "Dachshund"), ("fox", "Red Fox"),
+        ("lamb", "Cloud Lamb"), ("ram", "Horned Lamb"), ("stoat", "Winter Stoat"), ("redpanda", "Red Panda"), ("crab", "Crab"),
     ];
     let mut pet_items = Vec::new();
     for (id, name) in pets {
@@ -378,11 +453,12 @@ fn build_tray(app: &AppHandle, cfg: &PetConfig) -> tauri::Result<TrayHandles> {
         pet_items.iter().map(|i| i as &dyn tauri::menu::IsMenuItem<_>).collect();
     let pet_menu = Submenu::with_items(app, "Switch Companion", true, &pet_refs)?;
     let m_studio = MenuItem::with_id(app, "studio", "Open Studio & Voices…", true, None::<&str>)?;
+    let m_enabled = CheckMenuItem::with_id(app, "enabled", "Cursor Companion (Alt+Shift+C)", true, cfg.enabled, None::<&str>)?;
     let m_pause = CheckMenuItem::with_id(app, "pause", "Pause Overlay", true, cfg.paused, None::<&str>)?;
     let m_sound = CheckMenuItem::with_id(app, "sound", "Real Animal Voices", true, cfg.sound, None::<&str>)?;
     let m_quit = MenuItem::with_id(app, "quit", "Quit Pet Studio", true, None::<&str>)?;
     let sep = PredefinedMenuItem::separator(app)?;
-    let menu = Menu::with_items(app, &[&m_studio, &pet_menu, &sep, &m_pause, &m_sound, &sep, &m_quit])?;
+    let menu = Menu::with_items(app, &[&m_studio, &pet_menu, &sep, &m_enabled, &m_pause, &m_sound, &sep, &m_quit])?;
 
     let mut builder = TrayIconBuilder::with_id("main")
         .menu(&menu)
@@ -400,6 +476,7 @@ fn build_tray(app: &AppHandle, cfg: &PetConfig) -> tauri::Result<TrayHandles> {
                 let mut updated = None;
                 if let Ok(mut g) = st.0.lock() {
                     if let Some(pet) = id.strip_prefix("pet:") { g.pet = pet.into(); updated = Some(g.clone()); }
+                    else if id == "enabled" { g.enabled = !g.enabled; updated = Some(g.clone()); }
                     else if id == "pause" { g.paused = !g.paused; updated = Some(g.clone()); }
                     else if id == "sound" { g.sound = !g.sound; updated = Some(g.clone()); }
                 }
@@ -408,7 +485,7 @@ fn build_tray(app: &AppHandle, cfg: &PetConfig) -> tauri::Result<TrayHandles> {
         });
     if let Some(icon) = app.default_window_icon() { builder = builder.icon(icon.clone()); }
     builder.build(app)?;
-    Ok(TrayHandles { pause: m_pause, sound: m_sound })
+    Ok(TrayHandles { enabled: m_enabled, pause: m_pause, sound: m_sound })
 }
 
 fn main() {
@@ -422,6 +499,10 @@ fn main() {
                 win::setup_overlay(&ov);
                 #[cfg(target_os = "macos")]
                 mac::setup_overlay(&ov);
+                #[cfg(target_os = "windows")]
+                win::apply_window_state(&ov, &cfg);
+                #[cfg(target_os = "macos")]
+                mac::apply_window_state(&ov, &cfg);
             }
 
             let handles = build_tray(app.handle(), &cfg)?;
