@@ -1,0 +1,135 @@
+name: Build Windows & macOS Installers
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            name: windows-x64
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            name: macos-apple-silicon
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            name: macos-intel
+
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install Tauri CLI v2
+        run: cargo install tauri-cli --version "^2" --locked
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Generate App Icon
+        shell: python
+        run: |
+          import math, os, struct, zlib
+          os.makedirs("src-tauri/icons", exist_ok=True)
+          W = H = 512
+          rows = []
+          for y in range(H):
+              row = bytearray()
+              for x in range(W):
+                  nx, ny = (x - 256) / 256, (y - 256) / 256
+                  dx = max(abs(nx) - 0.62, 0.0)
+                  dy = max(abs(ny) - 0.62, 0.0)
+                  if math.hypot(dx, dy) > 0.30:
+                      row += b"\x00\x00\x00\x00"
+                      continue
+                  in_head = (nx / 0.44) ** 2 + ((ny - 0.08) / 0.36) ** 2 <= 1.0
+                  ear_l = (-0.42 <= nx <= -0.10) and (-0.44 <= ny <= -0.02) and (ny >= -0.44 + abs(nx + 0.30) * 1.9)
+                  ear_r = (0.10 <= nx <= 0.42) and (-0.44 <= ny <= -0.02) and (ny >= -0.44 + abs(nx - 0.30) * 1.9)
+                  row += b"\xff\xff\xff\xff" if (in_head or ear_l or ear_r) else b"\xe0\x91\x42\xff"
+              rows.append(bytes(row))
+          raw = b"".join(b"\x00" + r for r in rows)
+          def chunk(t, d):
+              return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
+          png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", W, H, 8, 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b"")
+          with open("src-tauri/icon.png", "wb") as f:
+              f.write(png)
+
+      - name: Build Tauri App
+        run: |
+          cargo tauri icon src-tauri/icon.png
+          cargo tauri build --target ${{ matrix.target }}
+
+      - name: Collect Installers
+        shell: bash
+        run: |
+          mkdir -p dist
+          # Bake this repository's name into the downloadable Studio so its
+          # "Install" button always finds the installers below.
+          sed "s#OWNER/REPO#${{ github.repository }}#g" ui/index.html > dist/Pet-Companion-Studio.html
+          find src-tauri/target/${{ matrix.target }}/release/bundle -type f \( -name "*.exe" -o -name "*.msi" -o -name "*.dmg" \) -exec cp {} dist/ \;
+          # Stable filenames so the Studio's Install button can always use
+          # https://github.com/<owner>/<repo>/releases/latest/download/<name>
+          if [ "${{ matrix.name }}" = "windows-x64" ]; then
+            cp src-tauri/target/${{ matrix.target }}/release/pet-companion-studio.exe dist/Pet-Companion-Studio-Portable.exe
+            cp "$(find dist -type f -name '*-setup.exe' | head -n 1)" dist/Pet-Companion-Studio-Windows-Setup.exe
+            cp "$(find dist -type f -name '*.msi' | head -n 1)" dist/Pet-Companion-Studio-Windows.msi
+          fi
+          if [ "${{ matrix.name }}" = "macos-apple-silicon" ]; then
+            cp "$(find dist -type f -name '*.dmg' | head -n 1)" dist/Pet-Companion-Studio-Mac-Apple-Silicon.dmg
+          fi
+          if [ "${{ matrix.name }}" = "macos-intel" ]; then
+            cp "$(find dist -type f -name '*.dmg' | head -n 1)" dist/Pet-Companion-Studio-Mac-Intel.dmg
+          fi
+          ls -la dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: dist/*
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Pet Companion Studio v1.0.${{ github.run_number }}
+          make_latest: true
+          files: artifacts/*
+          body: |
+            ## One-click install
+            Download **`Pet-Companion-Studio.html`** and double-click it to open in Chrome, Edge, Safari, or Firefox — the whole app lives in that single file, no server, no install. Click **Install Pet Companion**: it detects your computer (Windows, Mac Apple chip, or Mac Intel), downloads the right installer and shows the short, plain-English steps.
+
+            ## Direct downloads (same links every release)
+            - **Windows:** `Pet-Companion-Studio-Windows-Setup.exe` (installer) · `Pet-Companion-Studio-Windows.msi` · `Pet-Companion-Studio-Portable.exe` (no install needed)
+            - **macOS Apple Silicon (M1–M4):** `Pet-Companion-Studio-Mac-Apple-Silicon.dmg`
+            - **macOS Intel:** `Pet-Companion-Studio-Mac-Intel.dmg`
+
+            ## While you wait: Web Pet (no install)
+            - In the Studio, click **Web Pet** (top right) to open a full-tab companion that follows your cursor, reacts to clicks, scrolling, right-click and mouse shakes.
+            - Web Pet keys: `M` meow, `S` sound on/off, `1`–`0` switch companion, or click **Open Studio** to return.
+
+            The installers are unsigned: on Windows choose **More info → Run anyway** if SmartScreen appears; on macOS open the app and if prompted use **System Settings → Privacy & Security → Open Anyway** (older Macs: right-click the app → **Open**).

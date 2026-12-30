@@ -1,0 +1,10 @@
+# Rust / Tauri build output
+/src-tauri/target/
+/src-tauri/gen/
+
+# CI staging / local installers
+/dist/
+
+# OS noise
+.DS_Store
+Thumbs.db

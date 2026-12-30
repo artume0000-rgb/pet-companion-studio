@@ -1,0 +1,425 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+use serde::{Deserialize, Serialize};
+use std::sync::Mutex;
+use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu};
+use tauri::tray::TrayIconBuilder;
+use tauri::{AppHandle, Emitter, Manager, State, WebviewUrl, WebviewWindowBuilder};
+
+#[cfg(target_os = "windows")]
+const BROWSER_ARGS: &str =
+    "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,CalculateNativeWinOcclusion --autoplay-policy=no-user-gesture-required --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-renderer-backgrounding";
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct PetConfig {
+    pet: String,
+    sound: bool,
+    paused: bool,
+}
+
+impl Default for PetConfig {
+    fn default() -> Self {
+        Self { pet: "calico".into(), sound: true, paused: false }
+    }
+}
+
+struct SharedState(Mutex<PetConfig>);
+
+struct TrayHandles {
+    pause: CheckMenuItem<tauri::Wry>,
+    sound: CheckMenuItem<tauri::Wry>,
+}
+
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct InputPacket {
+    nx: f64,
+    ny: f64,
+    down: Option<&'static str>,
+    wheel_x: i32,
+    wheel_y: i32,
+    fullscreen: bool,
+}
+
+fn config_path(app: &AppHandle) -> Option<std::path::PathBuf> {
+    let dir = app.path().app_config_dir().ok()?;
+    let _ = std::fs::create_dir_all(&dir);
+    Some(dir.join("pet-config.json"))
+}
+
+fn load_config(app: &AppHandle) -> PetConfig {
+    config_path(app)
+        .and_then(|p| std::fs::read_to_string(p).ok())
+        .and_then(|s| serde_json::from_str(&s).ok())
+        .unwrap_or_default()
+}
+
+fn save_config(app: &AppHandle, cfg: &PetConfig) {
+    if let Some(p) = config_path(app) {
+        if let Ok(json) = serde_json::to_string_pretty(cfg) {
+            let _ = std::fs::write(p, json);
+        }
+    }
+}
+
+fn broadcast_config(app: &AppHandle, cfg: &PetConfig) {
+    save_config(app, cfg);
+    if let Some(tray) = app.try_state::<TrayHandles>() {
+        let _ = tray.pause.set_checked(cfg.paused);
+        let _ = tray.sound.set_checked(cfg.sound);
+    }
+    let _ = app.emit("pet:config", cfg);
+}
+
+#[tauri::command]
+fn get_config(state: State<'_, SharedState>) -> PetConfig {
+    state.0.lock().map(|g| g.clone()).unwrap_or_default()
+}
+
+#[tauri::command]
+fn set_pref(app: AppHandle, state: State<'_, SharedState>, key: String, value: serde_json::Value) {
+    let mut updated = None;
+    if let Ok(mut g) = state.0.lock() {
+        match key.as_str() {
+            "pet" => if let Some(s) = value.as_str() { g.pet = s.into(); },
+            "sound" => if let Some(b) = value.as_bool() { g.sound = b; },
+            "paused" => if let Some(b) = value.as_bool() { g.paused = b; },
+            _ => {}
+        }
+        updated = Some(g.clone());
+    }
+    if let Some(cfg) = updated {
+        broadcast_config(&app, &cfg);
+    }
+}
+
+async fn open_or_focus_studio(app: AppHandle) {
+    if let Some(w) = app.get_webview_window("studio") {
+        let _ = w.show();
+        let _ = w.unminimize();
+        let _ = w.set_focus();
+        return;
+    }
+    let builder = WebviewWindowBuilder::new(&app, "studio", WebviewUrl::App("index.html".into()))
+        .title("Pet Companion Studio")
+        .inner_size(1160.0, 760.0)
+        .min_inner_size(760.0, 540.0)
+        .center();
+    #[cfg(target_os = "windows")]
+    let builder = builder.additional_browser_args(BROWSER_ARGS);
+    let _ = builder.build();
+}
+
+/* ─────────────────────────── WINDOWS 10 / 11 ─────────────────────────── */
+#[cfg(target_os = "windows")]
+mod win {
+    use super::*;
+    use std::sync::atomic::{AtomicI32, AtomicUsize, Ordering};
+    use std::time::Duration;
+
+    const GWL_EXSTYLE: i32 = -20;
+    const WS_EX_TRANSPARENT: isize = 0x0000_0020;
+    const WS_EX_TOOLWINDOW: isize = 0x0000_0080;
+    const WS_EX_TOPMOST: isize = 0x0000_0008;
+    const WS_EX_LAYERED: isize = 0x0008_0000;
+    const WS_EX_NOACTIVATE: isize = 0x0800_0000;
+    const HWND_TOPMOST: isize = -1;
+    const SWP_NOSIZE: u32 = 0x0001;
+    const SWP_NOMOVE: u32 = 0x0002;
+    const SWP_NOACTIVATE: u32 = 0x0010;
+    const SWP_FRAMECHANGED: u32 = 0x0020;
+    const SWP_SHOWWINDOW: u32 = 0x0040;
+    const WDA_EXCLUDEFROMCAPTURE: u32 = 0x0000_0011;
+    const SM_XVIRTUALSCREEN: i32 = 76;
+    const SM_YVIRTUALSCREEN: i32 = 77;
+    const SM_CXVIRTUALSCREEN: i32 = 78;
+    const SM_CYVIRTUALSCREEN: i32 = 79;
+    const VK_LBUTTON: i32 = 0x01;
+    const VK_RBUTTON: i32 = 0x02;
+    const VK_MBUTTON: i32 = 0x04;
+    const WH_MOUSE_LL: i32 = 14;
+    const WM_MOUSEWHEEL: usize = 0x020A;
+    const WM_MOUSEHWHEEL: usize = 0x020E;
+    const WM_HOTKEY: u32 = 0x0312;
+    const MOD_ALT: u32 = 0x0001;
+    const MOD_CONTROL: u32 = 0x0002;
+    const MOD_NOREPEAT: u32 = 0x4000;
+    const QUNS_BUSY: i32 = 2;
+    const QUNS_RUNNING_D3D_FULL_SCREEN: i32 = 3;
+    const QUNS_PRESENTATION_MODE: i32 = 4;
+
+    #[repr(C)] #[derive(Clone, Copy)] struct POINT { x: i32, y: i32 }
+    #[repr(C)] struct MSLLHOOKSTRUCT { pt: POINT, mouse_data: u32, flags: u32, time: u32, dw_extra_info: usize }
+    #[repr(C)] struct MSG { hwnd: isize, message: u32, w_param: usize, l_param: isize, time: u32, pt: POINT }
+
+    #[link(name = "user32")]
+    extern "system" {
+        fn GetWindowLongPtrW(hwnd: isize, n_index: i32) -> isize;
+        fn SetWindowLongPtrW(hwnd: isize, n_index: i32, dw_new_long: isize) -> isize;
+        fn SetWindowPos(hwnd: isize, after: isize, x: i32, y: i32, cx: i32, cy: i32, flags: u32) -> i32;
+        fn SetWindowDisplayAffinity(hwnd: isize, affinity: u32) -> i32;
+        fn GetSystemMetrics(n_index: i32) -> i32;
+        fn GetCursorPos(pt: *mut POINT) -> i32;
+        fn GetAsyncKeyState(v_key: i32) -> i16;
+        fn SetWindowsHookExW(id_hook: i32, lpfn: Option<extern "system" fn(i32, usize, isize) -> isize>, hmod: isize, tid: u32) -> isize;
+        fn CallNextHookEx(hhk: isize, n_code: i32, w_param: usize, l_param: isize) -> isize;
+        fn UnhookWindowsHookEx(hhk: isize) -> i32;
+        fn GetMessageW(lp_msg: *mut MSG, hwnd: isize, min: u32, max: u32) -> i32;
+        fn TranslateMessage(lp_msg: *const MSG) -> i32;
+        fn DispatchMessageW(lp_msg: *const MSG) -> isize;
+        fn RegisterHotKey(hwnd: isize, id: i32, fs_modifiers: u32, vk: u32) -> i32;
+        fn UnregisterHotKey(hwnd: isize, id: i32) -> i32;
+    }
+    #[link(name = "kernel32")] extern "system" { fn GetModuleHandleW(name: *const u16) -> isize; }
+    #[link(name = "shell32")] extern "system" { fn SHQueryUserNotificationState(pquns: *mut i32) -> i32; }
+
+    static WHEEL_Y: AtomicI32 = AtomicI32::new(0);
+    static WHEEL_X: AtomicI32 = AtomicI32::new(0);
+    static HOOK: AtomicUsize = AtomicUsize::new(0);
+
+    extern "system" fn hook_proc(code: i32, wp: usize, lp: isize) -> isize {
+        if code >= 0 && (wp == WM_MOUSEWHEEL || wp == WM_MOUSEHWHEEL) {
+            let ms = unsafe { &*(lp as *const MSLLHOOKSTRUCT) };
+            let delta = ((ms.mouse_data >> 16) as i16) as i32;
+            if wp == WM_MOUSEWHEEL { WHEEL_Y.fetch_add(delta, Ordering::Relaxed); }
+            else { WHEEL_X.fetch_add(delta, Ordering::Relaxed); }
+        }
+        unsafe { CallNextHookEx(HOOK.load(Ordering::Relaxed) as isize, code, wp, lp) }
+    }
+
+    pub fn setup_overlay(hwnd: isize) {
+        unsafe {
+            let ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
+            SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex | WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE);
+            SetWindowDisplayAffinity(hwnd, WDA_EXCLUDEFROMCAPTURE);
+            SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_FRAMECHANGED | SWP_SHOWWINDOW);
+        }
+        span_virtual_screen(hwnd);
+    }
+
+    fn virtual_bounds() -> (i32, i32, i32, i32) {
+        unsafe {
+            (
+                GetSystemMetrics(SM_XVIRTUALSCREEN),
+                GetSystemMetrics(SM_YVIRTUALSCREEN),
+                GetSystemMetrics(SM_CXVIRTUALSCREEN).max(1),
+                GetSystemMetrics(SM_CYVIRTUALSCREEN).max(1),
+            )
+        }
+    }
+
+    fn span_virtual_screen(hwnd: isize) {
+        let (x, y, w, h) = virtual_bounds();
+        unsafe { SetWindowPos(hwnd, HWND_TOPMOST, x, y, w, h, SWP_NOACTIVATE | SWP_SHOWWINDOW); }
+    }
+
+    fn is_fullscreen() -> bool {
+        let mut s: i32 = 0;
+        unsafe { SHQueryUserNotificationState(&mut s) == 0 && matches!(s, QUNS_BUSY | QUNS_RUNNING_D3D_FULL_SCREEN | QUNS_PRESENTATION_MODE) }
+    }
+
+    pub fn spawn_input(app: AppHandle) {
+        let app_hk = app.clone();
+        std::thread::spawn(move || unsafe {
+            let hook = SetWindowsHookExW(WH_MOUSE_LL, Some(hook_proc), GetModuleHandleW(std::ptr::null()), 0);
+            HOOK.store(hook as usize, Ordering::Relaxed);
+            RegisterHotKey(0, 1, MOD_CONTROL | MOD_ALT | MOD_NOREPEAT, b'P' as u32);
+            RegisterHotKey(0, 2, MOD_CONTROL | MOD_ALT | MOD_NOREPEAT, b'S' as u32);
+            let mut msg = MSG { hwnd: 0, message: 0, w_param: 0, l_param: 0, time: 0, pt: POINT { x: 0, y: 0 } };
+            while GetMessageW(&mut msg, 0, 0, 0) > 0 {
+                if msg.message == WM_HOTKEY {
+                    if msg.w_param == 1 {
+                        if let Some(st) = app_hk.try_state::<SharedState>() {
+                            let mut next = None;
+                            if let Ok(mut g) = st.0.lock() { g.paused = !g.paused; next = Some(g.clone()); }
+                            if let Some(c) = next { broadcast_config(&app_hk, &c); }
+                        }
+                    } else if msg.w_param == 2 {
+                        let ah = app_hk.clone();
+                        tauri::async_runtime::spawn(async move { open_or_focus_studio(ah).await });
+                    }
+                }
+                TranslateMessage(&msg); DispatchMessageW(&msg);
+            }
+            UnregisterHotKey(0, 1); UnregisterHotKey(0, 2);
+            if hook != 0 { UnhookWindowsHookEx(hook); }
+        });
+
+        std::thread::spawn(move || {
+            let (mut pl, mut pr, mut pm) = (false, false, false);
+            let mut prev_b = (0, 0, 0, 0);
+            let mut ticks: u64 = 0;
+            let mut fs = false;
+            loop {
+                ticks += 1;
+                let (vx, vy, vw, vh) = virtual_bounds();
+                if (vx, vy, vw, vh) != prev_b {
+                    prev_b = (vx, vy, vw, vh);
+                    if let Some(ov) = app.get_webview_window("overlay") {
+                        if let Ok(hwnd) = ov.hwnd() { span_virtual_screen(hwnd.0 as isize); }
+                    }
+                }
+                if ticks % 30 == 0 { fs = is_fullscreen(); }
+                let mut pt = POINT { x: 0, y: 0 };
+                let _ = unsafe { GetCursorPos(&mut pt) };
+                let (l, r, m) = unsafe { (GetAsyncKeyState(VK_LBUTTON) < 0, GetAsyncKeyState(VK_RBUTTON) < 0, GetAsyncKeyState(VK_MBUTTON) < 0) };
+                let down = if l && !pl { Some("left") } else if r && !pr { Some("right") } else if m && !pm { Some("both") } else { None };
+                pl = l; pr = r; pm = m;
+                let _ = app.emit_to("overlay", "pet:input", InputPacket {
+                    nx: (pt.x - vx) as f64 / vw as f64,
+                    ny: (pt.y - vy) as f64 / vh as f64,
+                    down,
+                    wheel_x: WHEEL_X.swap(0, Ordering::Relaxed),
+                    wheel_y: -WHEEL_Y.swap(0, Ordering::Relaxed),
+                    fullscreen: fs,
+                });
+                std::thread::sleep(Duration::from_millis(16));
+            }
+        });
+    }
+}
+
+/* ─────────────────────────── macOS ─────────────────────────── */
+#[cfg(target_os = "macos")]
+mod mac {
+    use super::*;
+    use std::ffi::c_void;
+    use std::time::Duration;
+
+    #[repr(C)] #[derive(Clone, Copy)] struct CGPoint { x: f64, y: f64 }
+    #[repr(C)] #[derive(Clone, Copy)] struct CGSize { width: f64, height: f64 }
+    #[repr(C)] #[derive(Clone, Copy)] struct CGRect { origin: CGPoint, size: CGSize }
+
+    #[link(name = "CoreGraphics", kind = "framework")]
+    extern "C" {
+        fn CGMainDisplayID() -> u32;
+        fn CGDisplayBounds(display: u32) -> CGRect;
+        fn CGEventCreate(source: *const c_void) -> *mut c_void;
+        fn CGEventGetLocation(event: *const c_void) -> CGPoint;
+        fn CGEventSourceButtonState(state_id: i32, button: u32) -> bool;
+    }
+    #[link(name = "CoreFoundation", kind = "framework")]
+    extern "C" { fn CFRelease(cf: *const c_void); }
+
+    pub fn setup_overlay(ov: &tauri::WebviewWindow) {
+        let b = unsafe { CGDisplayBounds(CGMainDisplayID()) };
+        let _ = ov.set_ignore_cursor_events(true);
+        let _ = ov.set_visible_on_all_workspaces(true);
+        let _ = ov.set_position(tauri::LogicalPosition::new(b.origin.x, b.origin.y));
+        let _ = ov.set_size(tauri::LogicalSize::new(b.size.width.max(1.0), b.size.height.max(1.0)));
+    }
+
+    pub fn spawn_input(app: AppHandle) {
+        std::thread::spawn(move || {
+            let (mut pl, mut pr, mut pm) = (false, false, false);
+            loop {
+                let b = unsafe { CGDisplayBounds(CGMainDisplayID()) };
+                let pt = unsafe {
+                    let ev = CGEventCreate(std::ptr::null());
+                    if ev.is_null() { CGPoint { x: 0.0, y: 0.0 } } else { let p = CGEventGetLocation(ev); CFRelease(ev); p }
+                };
+                let (l, r, m) = unsafe {
+                    (CGEventSourceButtonState(0, 0), CGEventSourceButtonState(0, 1), CGEventSourceButtonState(0, 2))
+                };
+                let down = if l && !pl { Some("left") } else if r && !pr { Some("right") } else if m && !pm { Some("both") } else { None };
+                pl = l; pr = r; pm = m;
+                let _ = app.emit_to("overlay", "pet:input", InputPacket {
+                    nx: (pt.x - b.origin.x) / b.size.width.max(1.0),
+                    ny: (pt.y - b.origin.y) / b.size.height.max(1.0),
+                    down,
+                    wheel_x: 0,
+                    wheel_y: 0,
+                    fullscreen: false,
+                });
+                std::thread::sleep(Duration::from_millis(16));
+            }
+        });
+    }
+}
+
+fn build_tray(app: &AppHandle, cfg: &PetConfig) -> tauri::Result<TrayHandles> {
+    let pets = [
+        ("calico", "Calico Cat"), ("tuxedo", "Tuxedo Cat"), ("black", "Noir Cat"), ("orange", "Orange Tabby"),
+        ("collie", "Collie Pup"), ("spitz", "Spitz Pup"), ("dog", "Brown Dog"),
+        ("lamb", "Cloud Lamb"), ("ram", "Horned Lamb"), ("stoat", "Winter Stoat"),
+    ];
+    let mut pet_items = Vec::new();
+    for (id, name) in pets {
+        pet_items.push(MenuItem::with_id(app, format!("pet:{id}"), name, true, None::<&str>)?);
+    }
+    let pet_refs: Vec<&dyn tauri::menu::IsMenuItem<_>> =
+        pet_items.iter().map(|i| i as &dyn tauri::menu::IsMenuItem<_>).collect();
+    let pet_menu = Submenu::with_items(app, "Switch Companion", true, &pet_refs)?;
+    let m_studio = MenuItem::with_id(app, "studio", "Open Studio & Voices…", true, None::<&str>)?;
+    let m_pause = CheckMenuItem::with_id(app, "pause", "Pause Overlay", true, cfg.paused, None::<&str>)?;
+    let m_sound = CheckMenuItem::with_id(app, "sound", "Real Animal Voices", true, cfg.sound, None::<&str>)?;
+    let m_quit = MenuItem::with_id(app, "quit", "Quit Pet Studio", true, None::<&str>)?;
+    let sep = PredefinedMenuItem::separator(app)?;
+    let menu = Menu::with_items(app, &[&m_studio, &pet_menu, &sep, &m_pause, &m_sound, &sep, &m_quit])?;
+
+    let mut builder = TrayIconBuilder::with_id("main")
+        .menu(&menu)
+        .tooltip("Pet Companion Studio")
+        .show_menu_on_left_click(true)
+        .on_menu_event(|app, ev| {
+            let id = ev.id.as_ref();
+            if id == "quit" { app.exit(0); return; }
+            if id == "studio" {
+                let ah = app.clone();
+                tauri::async_runtime::spawn(async move { open_or_focus_studio(ah).await });
+                return;
+            }
+            if let Some(st) = app.try_state::<SharedState>() {
+                let mut updated = None;
+                if let Ok(mut g) = st.0.lock() {
+                    if let Some(pet) = id.strip_prefix("pet:") { g.pet = pet.into(); updated = Some(g.clone()); }
+                    else if id == "pause" { g.paused = !g.paused; updated = Some(g.clone()); }
+                    else if id == "sound" { g.sound = !g.sound; updated = Some(g.clone()); }
+                }
+                if let Some(c) = updated { broadcast_config(app, &c); }
+            }
+        });
+    if let Some(icon) = app.default_window_icon() { builder = builder.icon(icon.clone()); }
+    builder.build(app)?;
+    Ok(TrayHandles { pause: m_pause, sound: m_sound })
+}
+
+fn main() {
+    tauri::Builder::default()
+        .setup(|app| {
+            let cfg = load_config(app.handle());
+            app.manage(SharedState(Mutex::new(cfg.clone())));
+
+            if let Some(ov) = app.get_webview_window("overlay") {
+                #[cfg(target_os = "windows")]
+                if let Ok(hwnd) = ov.hwnd() { win::setup_overlay(hwnd.0 as isize); }
+                #[cfg(target_os = "macos")]
+                mac::setup_overlay(&ov);
+            }
+
+            let handles = build_tray(app.handle(), &cfg)?;
+            app.manage(handles);
+
+            #[cfg(target_os = "windows")]
+            win::spawn_input(app.handle().clone());
+            #[cfg(target_os = "macos")]
+            mac::spawn_input(app.handle().clone());
+
+            let ah = app.handle().clone();
+            tauri::async_runtime::spawn(async move { open_or_focus_studio(ah).await });
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![set_pref, get_config])
+        .build(tauri::generate_context!())
+        .expect("error building Pet Companion Studio")
+        .run(|app_handle, event| {
+            #[cfg(target_os = "macos")]
+            if let tauri::RunEvent::Reopen { .. } = event {
+                let ah = app_handle.clone();
+                tauri::async_runtime::spawn(async move { open_or_focus_studio(ah).await });
+            }
+            #[cfg(not(target_os = "macos"))]
+            let _ = (app_handle, event);
+        });
+}
