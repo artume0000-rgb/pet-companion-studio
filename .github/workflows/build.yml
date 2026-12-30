@@ -108,12 +108,37 @@ jobs:
 
   release:
     needs: build
+    # Publish whatever the runners produced even if one job times out in the queue.
+    if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
+        continue-on-error: true
         with:
+          name: windows-x64
           path: artifacts
-          merge-multiple: true
+
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: macos-intel
+          path: artifacts
+
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: macos-apple-silicon
+          path: artifacts
+
+      # If the Apple Silicon job did not finish, carry its DMG forward from the
+      # previous release so the stable download link never disappears.
+      - name: Keep previous Apple Silicon DMG when its build timed out
+        run: |
+          if [ ! -f artifacts/Pet-Companion-Studio-Mac-Apple-Silicon.dmg ]; then
+            curl -fsSL -o artifacts/Pet-Companion-Studio-Mac-Apple-Silicon.dmg \
+              "${{ github.server_url }}/${{ github.repository }}/releases/latest/download/Pet-Companion-Studio-Mac-Apple-Silicon.dmg"
+          fi
+          ls -la artifacts
 
       - uses: softprops/action-gh-release@v2
         with:
