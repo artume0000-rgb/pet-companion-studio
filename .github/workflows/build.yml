@@ -20,7 +20,9 @@ jobs:
           - os: macos-latest
             target: aarch64-apple-darwin
             name: macos-apple-silicon
-          - os: macos-latest
+          # Intel pool — macos-latest is arm64 now and its pool is often congested;
+          # building on a native Intel runner avoids both the queue and cross-compiling.
+          - os: macos-15-intel
             target: x86_64-apple-darwin
             name: macos-intel
 
