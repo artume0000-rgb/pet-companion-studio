@@ -119,18 +119,12 @@ mod win {
     use std::time::Duration;
 
     const GWL_EXSTYLE: i32 = -20;
-    const WS_EX_TRANSPARENT: isize = 0x0000_0020;
     const WS_EX_TOOLWINDOW: isize = 0x0000_0080;
-    const WS_EX_TOPMOST: isize = 0x0000_0008;
-    const WS_EX_LAYERED: isize = 0x0008_0000;
     const WS_EX_NOACTIVATE: isize = 0x0800_0000;
     const HWND_TOPMOST: isize = -1;
-    const SWP_NOSIZE: u32 = 0x0001;
-    const SWP_NOMOVE: u32 = 0x0002;
     const SWP_NOACTIVATE: u32 = 0x0010;
-    const SWP_FRAMECHANGED: u32 = 0x0020;
     const SWP_SHOWWINDOW: u32 = 0x0040;
-    const WDA_EXCLUDEFROMCAPTURE: u32 = 0x0000_0011;
+    const MONITOR_DEFAULTTONEAREST: u32 = 2;
     const SM_XVIRTUALSCREEN: i32 = 76;
     const SM_YVIRTUALSCREEN: i32 = 77;
     const SM_CXVIRTUALSCREEN: i32 = 78;
@@ -145,11 +139,10 @@ mod win {
     const MOD_ALT: u32 = 0x0001;
     const MOD_CONTROL: u32 = 0x0002;
     const MOD_NOREPEAT: u32 = 0x4000;
-    const QUNS_BUSY: i32 = 2;
-    const QUNS_RUNNING_D3D_FULL_SCREEN: i32 = 3;
-    const QUNS_PRESENTATION_MODE: i32 = 4;
 
     #[repr(C)] #[derive(Clone, Copy)] struct POINT { x: i32, y: i32 }
+    #[repr(C)] #[derive(Clone, Copy)] struct RECT { left: i32, top: i32, right: i32, bottom: i32 }
+    #[repr(C)] struct MONITORINFO { cb_size: u32, rc_monitor: RECT, rc_work: RECT, dw_flags: u32 }
     #[repr(C)] struct MSLLHOOKSTRUCT { pt: POINT, mouse_data: u32, flags: u32, time: u32, dw_extra_info: usize }
     #[repr(C)] struct MSG { hwnd: isize, message: u32, w_param: usize, l_param: isize, time: u32, pt: POINT }
 
@@ -158,7 +151,11 @@ mod win {
         fn GetWindowLongPtrW(hwnd: isize, n_index: i32) -> isize;
         fn SetWindowLongPtrW(hwnd: isize, n_index: i32, dw_new_long: isize) -> isize;
         fn SetWindowPos(hwnd: isize, after: isize, x: i32, y: i32, cx: i32, cy: i32, flags: u32) -> i32;
-        fn SetWindowDisplayAffinity(hwnd: isize, affinity: u32) -> i32;
+        fn GetForegroundWindow() -> isize;
+        fn GetWindowRect(hwnd: isize, rect: *mut RECT) -> i32;
+        fn GetClassNameW(hwnd: isize, buf: *mut u16, max: i32) -> i32;
+        fn MonitorFromWindow(hwnd: isize, flags: u32) -> isize;
+        fn GetMonitorInfoW(monitor: isize, info: *mut MONITORINFO) -> i32;
         fn GetSystemMetrics(n_index: i32) -> i32;
         fn GetCursorPos(pt: *mut POINT) -> i32;
         fn GetAsyncKeyState(v_key: i32) -> i16;
@@ -172,7 +169,6 @@ mod win {
         fn UnregisterHotKey(hwnd: isize, id: i32) -> i32;
     }
     #[link(name = "kernel32")] extern "system" { fn GetModuleHandleW(name: *const u16) -> isize; }
-    #[link(name = "shell32")] extern "system" { fn SHQueryUserNotificationState(pquns: *mut i32) -> i32; }
 
     static WHEEL_Y: AtomicI32 = AtomicI32::new(0);
     static WHEEL_X: AtomicI32 = AtomicI32::new(0);
@@ -188,14 +184,19 @@ mod win {
         unsafe { CallNextHookEx(HOOK.load(Ordering::Relaxed) as isize, code, wp, lp) }
     }
 
-    pub fn setup_overlay(hwnd: isize) {
-        unsafe {
-            let ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
-            SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex | WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE);
-            SetWindowDisplayAffinity(hwnd, WDA_EXCLUDEFROMCAPTURE);
-            SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_FRAMECHANGED | SWP_SHOWWINDOW);
+    pub fn setup_overlay(ov: &tauri::WebviewWindow) {
+        // Click-through via tao's WS_EX_TRANSPARENT only; WS_EX_LAYERED without a
+        // layered-window paint path makes WebView2 output vanish on some systems.
+        let _ = ov.set_ignore_cursor_events(true);
+        let _ = ov.set_always_on_top(true);
+        if let Ok(h) = ov.hwnd() {
+            let hwnd = h.0 as isize;
+            unsafe {
+                let ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
+                SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE);
+            }
+            span_virtual_screen(hwnd);
         }
-        span_virtual_screen(hwnd);
     }
 
     fn virtual_bounds() -> (i32, i32, i32, i32) {
@@ -214,9 +215,34 @@ mod win {
         unsafe { SetWindowPos(hwnd, HWND_TOPMOST, x, y, w, h, SWP_NOACTIVATE | SWP_SHOWWINDOW); }
     }
 
+    // A foreground window only suppresses the pet when it actually covers its whole monitor.
+    // SHQueryUserNotificationState reports QUNS_BUSY on plenty of normal desktops and hid the pet everywhere.
     fn is_fullscreen() -> bool {
-        let mut s: i32 = 0;
-        unsafe { SHQueryUserNotificationState(&mut s) == 0 && matches!(s, QUNS_BUSY | QUNS_RUNNING_D3D_FULL_SCREEN | QUNS_PRESENTATION_MODE) }
+        unsafe {
+            let fg = GetForegroundWindow();
+            if fg == 0 { return false; }
+            let mut cls = [0u16; 64];
+            let n = GetClassNameW(fg, cls.as_mut_ptr(), cls.len() as i32);
+            if n <= 0 { return false; }
+            let class = String::from_utf16_lossy(&cls[..n as usize]).to_ascii_lowercase();
+            // Desktop, taskbar, and our own overlay never count as a fullscreen app.
+            if matches!(class.as_str(), "progman" | "workerw" | "shell_traywnd" | "shell_secondarytraywnd" | "tauri window") {
+                return false;
+            }
+            let mut wr = RECT { left: 0, top: 0, right: 0, bottom: 0 };
+            if GetWindowRect(fg, &mut wr) == 0 { return false; }
+            let w = wr.right - wr.left;
+            let h = wr.bottom - wr.top;
+            if w <= 0 || h <= 0 { return false; }
+            let mon = MonitorFromWindow(fg, MONITOR_DEFAULTTONEAREST);
+            let mut mi = MONITORINFO { cb_size: std::mem::size_of::<MONITORINFO>() as u32, rc_monitor: RECT { left: 0, top: 0, right: 0, bottom: 0 }, rc_work: RECT { left: 0, top: 0, right: 0, bottom: 0 }, dw_flags: 0 };
+            if GetMonitorInfoW(mon, &mut mi) == 0 { return false; }
+            let m = mi.rc_monitor;
+            let mw = m.right - m.left;
+            let mh = m.bottom - m.top;
+            // 2 px tolerance for DPI rounding; a borderless fullscreen window matches its monitor.
+            (w - mw).abs() <= 2 && (h - mh).abs() <= 2 && (wr.left - m.left).abs() <= 2 && (wr.top - m.top).abs() <= 2
+        }
     }
 
     pub fn spawn_input(app: AppHandle) {
@@ -393,7 +419,7 @@ fn main() {
 
             if let Some(ov) = app.get_webview_window("overlay") {
                 #[cfg(target_os = "windows")]
-                if let Ok(hwnd) = ov.hwnd() { win::setup_overlay(hwnd.0 as isize); }
+                win::setup_overlay(&ov);
                 #[cfg(target_os = "macos")]
                 mac::setup_overlay(&ov);
             }
