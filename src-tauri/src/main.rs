@@ -441,9 +441,9 @@ mod mac {
 
 fn build_tray(app: &AppHandle, cfg: &PetConfig) -> tauri::Result<TrayHandles> {
     let pets = [
-        ("calico", "Calico Cat"), ("tuxedo", "Tuxedo Cat"), ("black", "Noir Cat"), ("orange", "Orange Tabby"), ("ragdoll", "Ragdoll Cat"),
-        ("collie", "Collie Pup"), ("golden", "Golden Retriever"), ("spitz", "Spitz Pup"), ("dog", "Brown Dog"), ("dachshund", "Dachshund"), ("fox", "Red Fox"),
-        ("lamb", "Cloud Lamb"), ("ram", "Horned Lamb"), ("stoat", "Winter Stoat"), ("redpanda", "Red Panda"), ("crab", "Crab"),
+        ("calico", "Calico Cat"), ("tuxedo", "Tuxedo Cat"), ("black", "Noir Cat"), ("orange", "Orange Tabby"),
+        ("collie", "Collie Pup"), ("golden", "Golden Retriever"), ("spitz", "Spitz Pup"), ("dog", "Brown Dog"),
+        ("ram", "Horned Lamb"),
     ];
     let mut pet_items = Vec::new();
     for (id, name) in pets {
