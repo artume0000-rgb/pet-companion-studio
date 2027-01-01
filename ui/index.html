@@ -870,9 +870,6 @@
   .file.drag { z-index: 10 !important; opacity: 0.99; transition: none !important; }
   .file.drag .pic svg { filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.14)); }
   .file.drag .name { opacity: 0.98; }
-  .file.held { z-index: 10 !important; }
-  .file.held .name { visibility: hidden; }
-  .file.held .pic svg { filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.14)); }
   .file .pic { width: 64px; height: 64px; border-radius: 10px; padding: 2px; display: grid; place-items: center; }
   .file.sel .pic { background: rgba(8, 8, 8, 0.09); }
   .file .pic svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.12)); transition: filter 0.16s ease; }
@@ -3720,10 +3717,10 @@
   const Files = (() => {
     const list = [], trash = [], TAGS = { Red: "#ff5147", Orange: "#ff9f0a", Yellow: "#ffd012", Green: "#32d058", Blue: "#2f8cff", Purple: "#bf5af2", Gray: "#98989d" }, esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
     const svgFor = f => `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M13 3.5h25.5L53 18v40.5a2 2 0 0 1-2 2H13a2 2 0 0 1-2-2v-53a2 2 0 0 1 2-2z" fill="#fdfdfd" stroke="rgba(0,0,0,.18)" stroke-width=".7"/>${f.kind === "zip" ? '<path d="M31 4v32" stroke="#a9a9ae" stroke-width="4" stroke-dasharray="2.4 2.4"/><rect x="28" y="35" width="6" height="9" rx="1.6" fill="#a9a9ae"/>' : '<path d="M18 25h28M18 30h24M18 35h27M18 40h16" stroke="#c9c9ce" stroke-width="1.6" stroke-linecap="round"/>'}<path d="M38.5 3.5V16a2 2 0 0 0 2 2H53z" fill="#e9e9ec" stroke="rgba(0,0,0,.15)" stroke-width=".7" stroke-linejoin="round"/><text x="32" y="54.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#8c8c91">${f.kind === "zip" ? "ZIP" : "TXT"}</text>${f.kind === "alias" ? '<rect x="6" y="46" width="16" height="16" rx="3" fill="#fff" stroke="rgba(0,0,0,.22)" stroke-width=".7"/><path d="M10 58.5c0-5 2.5-7 7-7M14 48.7l3.5 2.8-3.5 2.8" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' : ""}</svg>`;
-    const applyTransform = (f, cx, cy, rot = 0, scale = 1) => {
+    const applyTransform = (f, cx, cy, rot = 0) => {
       const w = f.el.offsetWidth || 96, h = f.el.offsetHeight || 96;
       f.curX = cx; f.curY = cy; f.tilt = rot;
-      f.el.style.transform = `translate3d(${(cx - w / 2).toFixed(2)}px, ${(cy - h / 2).toFixed(2)}px, 0)${rot ? ` rotate(${rot.toFixed(3)}rad)` : ""}${scale !== 1 ? ` scale(${scale})` : ""}`;
+      f.el.style.transform = `translate3d(${(cx - w / 2).toFixed(2)}px, ${(cy - h / 2).toFixed(2)}px, 0)${rot ? ` rotate(${rot.toFixed(3)}rad)` : ""}`;
     };
     const centerFor = f => {
       const w = f.el.offsetWidth || 96, h = f.el.offsetHeight || 96;
@@ -3811,25 +3808,25 @@
   /* Playground Drag — Unified ctrl.grab() for BOTH Yarn & Files (matches Video 2!) */
   const pgTop = () => $("pg-stage").getBoundingClientRect().top, stageEl = $("pg-stage");
   const hitYarn = (x, y, type) => { const c = Yarn.center(), b = Yarn.b, d = hypot(x - c.x, y - c.y); return type === "aim" ? d < b.r + 34 : (hypot(b.vx, b.vz) > 25 && d < b.r + 120) || d < b.r + (type === "mouse" ? 14 : 20) || b.tail.some(p => hypot(x - p.x, y - p.z * SE) < 12); };
-  const fileGrabSpec = f => { const sc = getScale(), h = (f.el.offsetHeight || 96) / sc; return { height: h * 0.62, dy: h * 0.28 }; };
   const startGrab = () => {
-    if (!drag || drag.on || (drag.what === "file" && !drag.moved)) return;
+    if (!drag || drag.on) return;
     clearTimeout(drag.late);
     const r = Yarn.b.r, sc = getScale();
     if (drag.touch) ctrl.pointerMove(drag.px, drag.py - TUNE.touchLift, performance.now());
-    const ok = drag.what === "file" ? ctrl.grab(fileGrabSpec(drag.file)) : drag.what === "yarn" ? ctrl.grab({ height: r * 1.45 / sc, dy: r * CE }) : ctrl.grab({ height: 2, dy: 0 });
+    const ok = drag.what === "yarn"
+      ? ctrl.grab({ height: r * 1.45 / sc, dy: r * CE })
+      : ctrl.grab({ height: 2, dy: 0 });
     if (ok) {
       drag.on = true;
       if (drag.file) drag.file.el.classList.add("drag");
-    } else if (drag.what === "yarn") drag = null;
+    } else if (drag.what !== "file") drag = null;
   };
   const endDrag = e => {
     if (!drag || e.pointerId !== drag.id) return;
     const d = drag, b = Yarn.b; drag = null; clearTimeout(d.late);
     if (d.file) {
-      const el = d.file.el, sr = stageEl.getBoundingClientRect(), r = el.getBoundingClientRect(), cx = r.left + r.width / 2 - sr.left, cy = r.top + r.height / 2 - sr.top;
-      el.classList.remove("drag", "held");
-      if (d.moved || d.on) Files.settle(d.file, cx, cy);
+      d.file.el.classList.remove("drag");
+      if (d.moved || d.on) Files.settle(d.file, d.file.curX, d.file.curY);
       else if (e.type === "pointerup") Files.openText(d.file);
     }
     if (d.on) {
@@ -3843,10 +3840,10 @@
     const top = pgTop(), lx = e.clientX, ly = e.clientY - top, fileEl = e.target.closest(".file");
     const kind = fileEl ? "file" : hitYarn(lx, ly, e.pointerType) ? "yarn" : "";
     if (!kind) return; e.stopPropagation();
-    drag = { id: e.pointerId, what: kind, x: lx, y: ly, px: lx, py: ly, touch: e.pointerType !== "mouse", on: false, t: 0, late: setTimeout(startGrab, 200) };
+    drag = { id: e.pointerId, what: kind, x: lx, y: ly, px: lx, py: ly, touch: e.pointerType !== "mouse", on: false, t: 0, late: setTimeout(startGrab, kind === "file" ? 170 : 200) };
     if (kind === "file") {
-      const r = fileEl.getBoundingClientRect(), f = fileEl.file;
-      drag.file = f; drag.dx = (r.left - e.clientX) + r.width / 2; drag.dy = (r.top - e.clientY) + r.height / 2; drag.cx = lx + drag.dx; drag.cy = ly + drag.dy; drag.held = false; drag.fx = null; drag.fy = null;
+      const f = fileEl.file;
+      drag.file = f; drag.grabOffX = f.curX - lx; drag.grabOffY = f.curY - ly;
     }
   }, { capture: true });
   // Track drags globally on window so sweeping across floating nav/dock buttons never interrupts grabbing!
@@ -3858,8 +3855,7 @@
     if (!drag.touch && !(e.buttons & 1)) { endDrag(e); return; }
     drag.px = lx; drag.py = ly;
     if (drag.file && (drag.moved || hypot(lx - drag.x, ly - drag.y) > (drag.touch ? 9 : 4))) {
-      drag.moved = true; drag.cx = lx + drag.dx; drag.cy = ly + drag.dy; drag.file.el.classList.add("drag");
-      if (!drag.held) { drag.held = true; Files.applyTransform(drag.file, drag.cx, drag.cy, 0); }
+      drag.moved = true; drag.file.el.classList.add("drag");
       if (!drag.on) startGrab();
     } else if (!drag.file && !drag.on && hypot(lx - drag.x, ly - drag.y) > (drag.touch ? 9 : 4)) startGrab();
     if (!drag.touch) ctrl.pointerMove(lx, ly, e.timeStamp || performance.now());
@@ -3899,19 +3895,20 @@
 
     const yarnHeld = !!(drag && drag.on && drag.what === "yarn"), b = Yarn.b;
     // File glides upright at true 100% scale, locked directly under the pet's stretched front paws (matches yarn-ball physics!)
-    if (drag && drag.what === "file" && drag.moved) {
-      if (!drag.on) startGrab();
+    if (drag && drag.what === "file" && (drag.on || drag.moved) && drag.file) {
       drag.t += dt;
-      const f = drag.file, g = out.grip ? out.grip.g : 0, yaw = out.pose.root.yaw, yr = 19.04, off = yr * 0.85;
-      // Same trajectory as the held yarn ball: pointer-follow blends into the front-paw grip as grab.g rises, smoothed at the same 35 ms constant.
-      const tx = mix(drag.cx, out.grip ? out.grip.x + sin(yaw) * off : drag.cx, g);
-      const ty = mix(drag.cy, out.grip ? out.grip.y + cos(yaw) * off * SE - yr * CE : drag.cy, g);
+      const f = drag.file;
+      const yaw = out.pose.root.yaw;
+      const g = out.grip ? out.grip.g : 0;
+      const hx = drag.px + drag.grabOffX, hy = drag.py + drag.grabOffY;
+      // Align center of TXT document icon (.pic, 38px from top) squarely beneath the outstretched paws!
+      const picOffY = (f.el.offsetHeight || 96) * 0.5 - 38;
+      const gx = out.grip ? out.grip.x + sin(yaw) * 4 : hx;
+      const gy = out.grip ? out.grip.y + cos(yaw) * 4 * SE + picOffY : hy;
       const k = max(1 - Math.exp(-dt / 0.035), min(1, drag.t / 0.3));
-      drag.fx = drag.fx == null ? drag.cx : drag.fx + (tx - drag.fx) * k;
-      drag.fy = drag.fy == null ? drag.cy : drag.fy + (ty - drag.fy) * k;
-      const heldNow = !!out.grip && out.grip.g > 0.5;
-      f.el.classList.toggle("held", heldNow);
-      Files.applyTransform(f, clamp(drag.fx, 48, max(48, pgW - 48)), clamp(drag.fy, 48, max(48, pgH - 48)), 0, heldNow ? 0.82 : 1);
+      const nx = f.curX + (mix(hx, gx, g) - f.curX) * k;
+      const ny = f.curY + (mix(hy, gy, g) - f.curY) * k;
+      Files.applyTransform(f, clamp(nx, 48, max(48, pgW - 48)), clamp(ny, 48, max(48, pgH - 48)), 0);
     }
 
     if (yarnHeld) { drag.t += dt; const g = out.grip ? out.grip.g : 0, hx = out.hotspot.x, hy = out.hotspot.y + b.r * CE, k = max(1 - Math.exp(-dt / 0.035), min(1, drag.t / 0.3)), yaw = out.pose.root.yaw; Yarn.carry(b.x + (mix(hx, out.grip ? out.grip.x + sin(yaw) * b.r * 0.85 : 0, g) - b.x) * k, b.z + (mix(hy, out.grip ? out.grip.y + cos(yaw) * b.r * 0.85 * SE : 0, g) / SE - b.z) * k, dt); prevCatPos = null; }
